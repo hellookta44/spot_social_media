@@ -7,27 +7,40 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
+/* Layout: form column on the left, live A4 paper preview on the right. Report pages are always white paper. */
 :root{
-  --bg:#eef0f3; --panel:#fff; --ink:#1d2330; --muted:#5d6675; --line:#d8dce3;
-  --accent:#1f5fae; --accent-ink:#fff; --soft:#f5f7fa; --ok:#1e7d4f; --warn:#a15c00;
+  --bg:#e9ecf1; --panel:#ffffff; --ink:#1d2330; --muted:#5d6675; --line:#d6dbe3;
+  --accent:#1f5fae; --soft:#f4f6f9; --field:#ffffff; --bar:#16233a; --bar-btn:#25365a; --bar-line:#3a4f7a;
+  --go:#2f8f5b; --danger:#b42318; --calc-bg:#eef7f1; --calc-line:#cfe5d7; --focus:#bcd3f2; --shade:rgba(10,15,25,.45);
 }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161d; --panel:#1a2029; --ink:#e4e8ef; --muted:#9aa4b3; --line:#2f3845;
+  --accent:#6aa2ea; --soft:#212835; --field:#141a22; --bar:#0d131d; --bar-btn:#1f2c45; --bar-line:#33456a;
+  --go:#2f8f5b; --danger:#f0786b; --calc-bg:#17261d; --calc-line:#2c4a37; --focus:#34507a; --shade:rgba(0,0,0,.6); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#12161d; --panel:#1a2029; --ink:#e4e8ef; --muted:#9aa4b3; --line:#2f3845;
+  --accent:#6aa2ea; --soft:#212835; --field:#141a22; --bar:#0d131d; --bar-btn:#1f2c45; --bar-line:#33456a;
+  --go:#2f8f5b; --danger:#f0786b; --calc-bg:#17261d; --calc-line:#2c4a37; --focus:#34507a; --shade:rgba(0,0,0,.6); color-scheme:dark }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-header.app{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#16233a;color:#fff}
+header.app{flex:0 0 auto;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--bar);color:#fff}
 header.app h1{font-size:16px;margin:0 12px 0 0;font-weight:600}
 header.app .sp{flex:1}
-button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 button:hover{border-color:#9aa5b5}
-header.app button{background:#25365a;color:#fff;border-color:#3a4f7a}
-header.app button.primary{background:#2f8f5b;border-color:#2f8f5b;font-weight:600}
+header.app button{background:var(--bar-btn);color:#fff;border-color:var(--bar-line)}
+button:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+header.app button.primary{background:var(--go);border-color:var(--go);font-weight:600}
 header.app button:hover{filter:brightness(1.12)}
 #status{font-size:12px;opacity:.8}
 .tabs{display:none}
-main{display:grid;grid-template-columns:minmax(360px,460px) minmax(0,1fr);height:calc(100vh - 52px)}
-#form{overflow:auto;padding:12px;background:var(--panel);border-right:1px solid var(--line)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(360px,460px) minmax(0,1fr)}
+#form{overflow:auto;padding:16px;background:var(--panel);border-right:1px solid var(--line)}
 #previewWrap{overflow:auto;padding:16px}
-details.sec{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:#fff}
+details.sec{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:var(--panel)}
 details.sec>summary{cursor:pointer;padding:10px 12px;font-weight:600;background:var(--soft);border-radius:8px;list-style:none}
 details.sec>summary::before{content:"▸ ";color:var(--muted)}
 details.sec[open]>summary::before{content:"▾ "}
@@ -35,19 +48,19 @@ details.sec[open]>summary{border-bottom:1px solid var(--line);border-radius:8px 
 .sec-body{padding:10px 12px}
 label.f{display:block;margin-bottom:9px}
 label.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
-input[type=text],input[type=number],input[type=date],textarea,select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
 textarea{resize:vertical;min-height:54px}
-input:focus,textarea:focus{outline:2px solid #bcd3f2;border-color:var(--accent)}
+input:focus,textarea:focus{outline:2px solid var(--focus);border-color:var(--accent)}
 .row{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
 .row>*{min-width:0}
-.row .x{flex:0 0 auto;padding:6px 9px;color:#b42318}
+.row .x,.x{flex:0 0 auto;padding:6px 9px;color:var(--danger)}
 .list-head{display:flex;gap:6px;font-size:11px;color:var(--muted);margin-bottom:2px}
 .add{margin-top:2px;font-size:13px}
 .hint{font-size:12px;color:var(--muted);margin:2px 0 8px}
 .sub{font-weight:600;margin:12px 0 6px;font-size:13px}
-.calc{background:#f0f7f2;border:1px solid #cfe5d7;border-radius:8px;padding:10px 12px;margin-top:10px;font-variant-numeric:tabular-nums}
+.calc{background:var(--calc-bg);border:1px solid var(--calc-line);border-radius:8px;padding:10px 12px;margin-top:10px;font-variant-numeric:tabular-nums}
 .calc div{display:flex;justify-content:space-between}
-.calc .big{font-weight:700;border-top:1px solid #cfe5d7;margin-top:4px;padding-top:4px}
+.calc .big{font-weight:700;border-top:1px solid var(--calc-line);margin-top:4px;padding-top:4px}
 .img-slot{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .img-slot img{width:72px;height:54px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:var(--soft)}
 .img-slot .ph{width:72px;height:54px;border:1px dashed var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
@@ -110,14 +123,22 @@ input:focus,textarea:focus{outline:2px solid #bcd3f2;border-color:var(--accent)}
 .page .overflow-warn{position:absolute;bottom:2mm;right:4mm;color:#c00;font:8pt system-ui}
 
 @media (max-width:900px){
-  main{grid-template-columns:minmax(0,1fr);height:auto}
+  html,body{height:auto}
+  body{display:block}
+  main{grid-template-columns:minmax(0,1fr)}
   #form,#previewWrap{height:auto;overflow:visible;border:0}
-  .tabs{display:flex;gap:6px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:15}
+  #previewWrap{padding:16px 0}
+  .tabs{display:flex;gap:6px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:15}
   .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   body.show-form #previewWrap{display:none}
   body.show-preview #form{display:none}
   header.app{position:static}
 }
+.modal{position:fixed;inset:0;background:var(--shade);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal>div{background:var(--panel);color:var(--ink);border-radius:10px;padding:18px;max-width:380px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.modal p{margin:0 0 14px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end}
+.modal .acts .ok{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media print{
   @page{size:A4;margin:0}
   body{background:#fff}
@@ -128,6 +149,7 @@ input:focus,textarea:focus{outline:2px solid #bcd3f2;border-color:var(--accent)}
 </style>
 </head>
 <body class="show-form">
+<div class="modal" id="modal" hidden><div><p id="modalText"></p><div class="acts"><button id="modalNo">Cancel</button><button id="modalYes" class="ok">Continue</button></div></div></div>
 <header class="app">
   <h1>Valuation Report Generator</h1>
   <button id="bNew" title="Start a blank report (keeps firm details)">New report</button>
@@ -148,6 +170,27 @@ input:focus,textarea:focus{outline:2px solid #bcd3f2;border-color:var(--accent)}
 <div id="stage"></div>
 
 <script>
+/* ================== HOST ================== */
+const FRAMED = !!(window.claude && typeof window.claude.use==="function");
+const DL = FRAMED ? window.claude.use("downloads").catch(()=>null) : Promise.resolve(null);
+if(!document.body.classList.contains("show-form")&&!document.body.classList.contains("show-preview")) document.body.classList.add("show-form");
+function ask(text){
+  return new Promise(res=>{ const m=document.getElementById("modal"); document.getElementById("modalText").textContent=text; m.hidden=false;
+    const done=v=>{ m.hidden=true; document.getElementById("modalYes").onclick=document.getElementById("modalNo").onclick=null; res(v); };
+    document.getElementById("modalYes").onclick=()=>done(true); document.getElementById("modalNo").onclick=()=>done(false);
+    document.getElementById("modalYes").focus(); });
+}
+async function saveFile(filename,blob){
+  if(FRAMED){
+    const dl=await DL;
+    if(!dl){ setStatus("Downloads are not available in this view",true); return false; }
+    try{ await dl.save({filename,data:blob}); setStatus("Saved "+filename); return true; }
+    catch(e){ setStatus(e&&e.code==="declined"?"Download cancelled":"Could not save the file ("+(e&&e.code||"error")+")",true); return false; }
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000); setStatus("Saved "+filename); return true;
+}
+
 /* ================== DATA ================== */
 const DEF_PHYSICAL = "To valuate the covered area of the said property we kept in view all aspects of the nature, standard of construction, present market rates of construction, material, including prevailing labor rates, and alternate use of property. We have assessed the value of said property to the best of our knowledge and belief.";
 const DEF_ADDITIONAL = "Expert opinion of Legal Department should be sought on ownership documents legality, encumbrances, transferability, litigation and presence of attorneys/sub attorneys. Legal Department should check right of applicant to offer this property as security without any encumbrances or interest of any other party. This is to be noted that this evaluation report is issued only for the guidance of the {REQUESTED_BY}, Not for any other purposes. Any removal of the building from the site is not liable on the valuation faith or security.";
@@ -533,17 +576,16 @@ function loadImage(file,keepPng){
 
 function fileName(){ return "Valuation_Report_"+(S.r.onAccount||"Untitled").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_"); }
 
-$("#bNew").onclick=()=>{ if(!confirm("Start a new blank report? Unsaved data in the current report will be cleared (firm details are kept).")) return; S.r=blankReport(); renderForm(); changed(); };
-$("#bSample").onclick=()=>{ if(!confirm("Replace the current data with the sample report?")) return; S.r=sampleReport(); renderForm(); changed(); };
+$("#bNew").onclick=async()=>{ if(!await ask("Start a new blank report? The current report's data will be cleared. Firm details are kept.")) return; S.r=blankReport(); renderForm(); changed(); };
+$("#bSample").onclick=async()=>{ if(!await ask("Replace the current data with the sample report?")) return; S.r=sampleReport(); renderForm(); changed(); };
 $("#bSave").onclick=()=>{
-  const blob=new Blob([JSON.stringify({app:"valuation-report",version:1,report:S.r,firm:S.f})],{type:"application/json"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fileName()+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  saveFile(fileName()+".json", new Blob([JSON.stringify({app:"valuation-report",version:1,report:S.r,firm:S.f})],{type:"application/json"}));
 };
 $("#bOpen").onclick=()=>$("#openFile").click();
 $("#openFile").onchange=async e=>{
   const file=e.target.files[0]; if(!file) return;
   try{ const d=JSON.parse(await file.text()); S.r=Object.assign(blankReport(),d.report||d); if(d.firm) S.f=Object.assign(blankFirm(),d.firm); renderForm(); changed(); setStatus("Project opened"); }
-  catch(err){ alert("Could not open this file: "+err.message); }
+  catch(err){ setStatus("Could not open this file: it is not a saved project",true); }
   e.target.value="";
 };
 
@@ -554,7 +596,7 @@ async function buildStage(){
 }
 $("#bPrint").onclick=async()=>{ await buildStage(); window.print(); };
 $("#bPdf").onclick=async()=>{
-  if(!window.jspdf||!window.html2canvas){ alert("PDF library not loaded (needs internet the first time). You can use Print → Save as PDF instead."); return; }
+  if(!window.jspdf||!window.html2canvas){ setStatus("PDF tools did not load. Check your internet connection and reload"+(FRAMED?"":", or use Print"),true); return; }
   const btn=$("#bPdf"); btn.disabled=true; const old=btn.textContent;
   try{
     const st=await buildStage(); const {jsPDF}=window.jspdf;
@@ -567,8 +609,8 @@ $("#bPdf").onclick=async()=>{
       if(i) pdf.addPage();
       pdf.addImage(cv.toDataURL("image/jpeg",0.9),"JPEG",(210-w)/2,0,w,h,undefined,"FAST");
     }
-    pdf.save(fileName()+".pdf"); setStatus("PDF downloaded");
-  }catch(err){ console.error(err); alert("PDF creation failed: "+err.message); }
+    btn.textContent="Saving…"; await saveFile(fileName()+".pdf", pdf.output("blob"));
+  }catch(err){ console.error(err); setStatus("PDF creation failed: "+err.message,true); }
   finally{ btn.disabled=false; btn.textContent=old; $("#stage").innerHTML=""; }
 };
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
@@ -577,6 +619,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==="preview") setTimeout(fitPreview,0);
 });
 
+if(FRAMED) $("#bPrint").hidden=true;
 renderForm(); renderPreview();
 </script>
 </body>
