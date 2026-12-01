@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valuation Report Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --bg:#eef0f3; --panel:#fff; --ink:#1d2330; --muted:#5d6675; --line:#d8dce3;
+  --accent:#1f5fae; --accent-ink:#fff; --soft:#f5f7fa; --ok:#1e7d4f; --warn:#a15c00;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header.app{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#16233a;color:#fff}
+header.app h1{font-size:16px;margin:0 12px 0 0;font-weight:600}
+header.app .sp{flex:1}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#9aa5b5}
+header.app button{background:#25365a;color:#fff;border-color:#3a4f7a}
+header.app button.primary{background:#2f8f5b;border-color:#2f8f5b;font-weight:600}
+header.app button:hover{filter:brightness(1.12)}
+#status{font-size:12px;opacity:.8}
+.tabs{display:none}
+main{display:grid;grid-template-columns:minmax(360px,460px) minmax(0,1fr);height:calc(100vh - 52px)}
+#form{overflow:auto;padding:12px;background:var(--panel);border-right:1px solid var(--line)}
+#previewWrap{overflow:auto;padding:16px}
+details.sec{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:#fff}
+details.sec>summary{cursor:pointer;padding:10px 12px;font-weight:600;background:var(--soft);border-radius:8px;list-style:none}
+details.sec>summary::before{content:"▸ ";color:var(--muted)}
+details.sec[open]>summary::before{content:"▾ "}
+details.sec[open]>summary{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+.sec-body{padding:10px 12px}
+label.f{display:block;margin-bottom:9px}
+label.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:54px}
+input:focus,textarea:focus{outline:2px solid #bcd3f2;border-color:var(--accent)}
+.row{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.row>*{min-width:0}
+.row .x{flex:0 0 auto;padding:6px 9px;color:#b42318}
+.list-head{display:flex;gap:6px;font-size:11px;color:var(--muted);margin-bottom:2px}
+.add{margin-top:2px;font-size:13px}
+.hint{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.sub{font-weight:600;margin:12px 0 6px;font-size:13px}
+.calc{background:#f0f7f2;border:1px solid #cfe5d7;border-radius:8px;padding:10px 12px;margin-top:10px;font-variant-numeric:tabular-nums}
+.calc div{display:flex;justify-content:space-between}
+.calc .big{font-weight:700;border-top:1px solid #cfe5d7;margin-top:4px;padding-top:4px}
+.img-slot{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.img-slot img{width:72px;height:54px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:var(--soft)}
+.img-slot .ph{width:72px;height:54px;border:1px dashed var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+.img-slot label.btn{font-size:12px;padding:4px 8px}
+.img-slot input[type=file]{display:none}
+.photo-row{border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px}
+.photo-row .pair{display:flex;gap:10px;flex-wrap:wrap}
+.chk{display:flex;gap:6px;align-items:center;margin-bottom:5px}
+.chk input[type=checkbox]{width:18px;height:18px}
+#preview{zoom:var(--z,1);width:210mm;margin:0 auto}
+#stage{position:absolute;left:-12000px;top:0}
+
+/* ---------- REPORT PAGES ---------- */
+.page{position:relative;width:210mm;min-height:297mm;background:#fff;color:#000;margin:0 auto 14px;
+  padding:var(--top,35mm) 18mm 14mm 20mm;box-shadow:0 1px 6px rgba(0,0,0,.18);
+  font-family:"Palatino Linotype","Book Antiqua",Palatino,"Times New Roman",serif;font-size:10.5pt;line-height:1.25;overflow:hidden}
+#stage .page{box-shadow:none;margin:0}
+.page .lh{position:absolute;left:0;top:0;width:100%;height:var(--top,35mm);object-fit:contain}
+.page h2.title{text-align:center;font-family:Cambria,Georgia,serif;font-size:15pt;font-weight:700;margin:0 0 10px}
+.page table{border-collapse:collapse;width:100%}
+.page td,.page th{border:1px solid #000;padding:1px 6px;vertical-align:top;text-align:left;font-weight:normal}
+.page .box{margin-bottom:9px}
+.page .box td:first-child{font-weight:700;width:32%;white-space:nowrap}
+.page .box td.j{text-align:justify}
+.page .cover-photo{border:3px double #000;padding:4px;height:96mm;margin:6px 0 3px}
+.page .cover-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.page .cover-photo .empty,.page .ph-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#999;background:#f4f4f4;font-size:10pt}
+.page .cap{text-align:center;margin-bottom:10px}
+.page h3{font-size:10.5pt;margin:6px 0 2px;font-weight:700}
+.page .ul{border-bottom:1px solid #000;line-height:1.1;display:inline-block}
+.page p{margin:0 0 2px;text-align:justify}
+.page .kv td:first-child{width:25%}
+.page .pre{white-space:pre-line}
+.page .b{font-weight:700}
+.page .c{text-align:center}
+.page .r{text-align:right}
+.page .tick{text-align:center;width:7%}
+.page .sm td{font-size:9pt}
+.page ul.dots{margin:0;padding-left:22px}
+.page .fsv td:first-child{width:44%;padding-left:24px}
+.page .fsv td:first-child::before{content:"•";display:inline-block;width:14px;margin-left:-14px}
+.page .val td{padding:1px 4px}
+.page .val td.n{border-right:none}
+.page .noborder td{border:none;padding:1px 4px}
+.page .sumtbl{width:auto;margin:10px 0 10px auto}
+.page .final td{font-weight:700;font-size:11pt;padding:3px 8px}
+.page .final td:first-child{width:32%}
+.page .sig{margin-top:12px}
+.page .sig img{max-height:22mm;max-width:60mm;display:block;margin:4px 0}
+.page .sig .space{height:18mm}
+.page .photo-h{text-align:center;font-weight:700;margin:0 0 6px}
+.page .prow{margin-bottom:6px}
+.page .prow .imgs{display:flex;gap:2mm;justify-content:center}
+.page .prow .imgs>div{width:84mm;height:66mm;border:1px solid #ccc}
+.page .prow img{width:100%;height:100%;object-fit:cover;display:block}
+.page .prow .cap{font-weight:700;font-size:9.5pt;margin:4px 0 8px}
+.page .map-h{text-align:center;font-weight:700;font-style:italic;margin:4px 0 6px}
+.page .map-img{width:100%;height:100mm;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.page .map-img img{max-width:100%;max-height:100%;object-fit:contain}
+.page .overflow-warn{position:absolute;bottom:2mm;right:4mm;color:#c00;font:8pt system-ui}
+
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);height:auto}
+  #form,#previewWrap{height:auto;overflow:visible;border:0}
+  .tabs{display:flex;gap:6px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:15}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  body.show-form #previewWrap{display:none}
+  body.show-preview #form{display:none}
+  header.app{position:static}
+}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  header.app,.tabs,main{display:none!important}
+  #stage{position:static}
+  #stage .page{margin:0;break-after:page;box-shadow:none}
+}
+</style>
+</head>
+<body class="show-form">
+<header class="app">
+  <h1>Valuation Report Generator</h1>
+  <button id="bNew" title="Start a blank report (keeps firm details)">New report</button>
+  <button id="bOpen">Open project</button>
+  <button id="bSave" title="Save everything incl. photos as a .json file">Save project</button>
+  <button id="bSample">Load sample</button>
+  <span class="sp"></span>
+  <span id="status"></span>
+  <button id="bPrint">Print</button>
+  <button id="bPdf" class="primary">⬇ Download PDF</button>
+  <input type="file" id="openFile" accept=".json,application/json" hidden>
+</header>
+<div class="tabs"><button data-tab="form" class="on">Edit data</button><button data-tab="preview">Preview report</button></div>
+<main>
+  <section id="form"></section>
+  <section id="previewWrap"><div id="preview"></div></section>
+</main>
+<div id="stage"></div>
+
+<script>
+/* ================== DATA ================== */
+const DEF_PHYSICAL = "To valuate the covered area of the said property we kept in view all aspects of the nature, standard of construction, present market rates of construction, material, including prevailing labor rates, and alternate use of property. We have assessed the value of said property to the best of our knowledge and belief.";
+const DEF_ADDITIONAL = "Expert opinion of Legal Department should be sought on ownership documents legality, encumbrances, transferability, litigation and presence of attorneys/sub attorneys. Legal Department should check right of applicant to offer this property as security without any encumbrances or interest of any other party. This is to be noted that this evaluation report is issued only for the guidance of the {REQUESTED_BY}, Not for any other purposes. Any removal of the building from the site is not liable on the valuation faith or security.";
+const DEF_MARKET = "The value of the property is based on inquires, consultations made in the locality, with the active property dealers of the area, giving proper considerations to the present and previous dealings.";
+const DOC_NAMES = ["Transfer Letter","Nazri Naqsha","Building Map","Fard Jamanbandi.","Aks Shajrah","Sale deed","Power of Attorney.","N.E.C.","Mutation Copy.","Location Plan.","Provided by Bank","Provided by client"];
+const FSV_LABELS = ["Nature of Locality.","Obtaining the Possession.","Illegal Occupation.","Title of Ownership.","Litigation Status.","Any Arrears of Govt. Dues.","Encumbrance.","Independent Access.","Encroachment.","Sale Ability.","Economic condition of area."];
+
+function blankReport(){
+  return {
+    fsvPercent:15,
+    branch:"", onAccount:"", propertyAddress:"",
+    frontPhoto:"", frontCaption:"Front View of the said valuated property.",
+    locationPhysical:"", owners:"", occupied:"", requestedBy:"", identifiedBy:"",
+    dateOfVisit:"", yearOfConstruction:"", coveredDocs:"", coveredPhysical:"",
+    typeProperty:"Residential", typeTitle:"Residential", typeUse:"Residential",
+    utilities:"Roads, sewerage, Water Supply, Electricity are available in this area.",
+    marketText:DEF_MARKET,
+    dealers:[{name:"",phone:""},{name:"",phone:""}],
+    physicalText:DEF_PHYSICAL, additionalText:DEF_ADDITIONAL,
+    structural:"RCC Structure, and Cemented Walled",
+    finishing:"Painted Wall, Ceiling Roof, Tiled Flooring, Tiled Bathroom",
+    accommodation:"G.F : \nF.F : ",
+    bills:[{name:"Electric",meter:"",address:""}],
+    docs:DOC_NAMES.map(n=>({name:n,checked:false})),
+    bound:{north:{d:"",p:""},south:{d:"",p:""},east:{d:"",p:""},west:{d:"",p:""}},
+    areaFard:"", areaMap:"", areaPhysical:"",
+    fsv:FSV_LABELS.map(l=>({label:l,value:""})),
+    land:{area:"",unit:"Marla",rate:""},
+    floors:[{name:"Ground Floor",area:"",rate:"",basis:"As per Map"}],
+    works:[{desc:"Gate, open area Development and Other Civil Works Charges L/S…",amount:""}],
+    photoTitle:"PHOTOGRAPHS OF THE SITE",
+    photoRows:[
+      {caption:"The Street View of the Property",images:["",""]},
+      {caption:"The Front View of the Property",images:["",""]},
+      {caption:"The Ground Floor View of the Property",images:["",""]},
+    ],
+    satellite:"", locationPlan:"",
+    satTitle:"Satellite Image/Google Earth View the Site", planTitle:"Location Plan",
+  };
+}
+function blankFirm(){ return {name:"",signatory:"",designation:"Principal Executive",topMargin:35,letterhead:"",signature:""}; }
+
+/* Fictional sample — same figures as the reference report so the totals can be checked. */
+function sampleReport(){
+  const r = blankReport();
+  Object.assign(r,{
+    branch:"ABC Bank Limited, Credit Administration Dept., Main Boulevard, Gulberg, Lahore",
+    onAccount:"Mr. Sample Client",
+    propertyAddress:"House Bearing Khewat No. 00/00, Khatooni No. 000, Situated at Hadbast Mouza Example, Tehsil Example, District Lahore.",
+    locationPhysical:"House No. 1, Situated at Example Street, off Example Road, Hadbast Mouza Example, Tehsil Example, District Lahore.",
+    owners:"1. Mr. Owner One, 2. Mr. Owner Two\n    Ss/O Mr. Father Name",
+    occupied:"Rented", identifiedBy:"Identified by the Applicant and Visited by Mr. Surveyor & prepared by Mr. Engineer.",
+    dateOfVisit:"2026-11-28", yearOfConstruction:"2-3 year old approximately",
+    coveredDocs:"1213 Sq. Ft. (As per Documents)", coveredPhysical:"1154 Sq. Ft. (As Per Physical Measurements)",
+    dealers:[{name:"Example Estate Agent",phone:"0300-0000000"},{name:"Sample Real Estate",phone:"0300-1111111"}],
+    accommodation:"G.F : 01 bed with attached bath, Tv Lounge, Kitchen, Porch,\nF.F : 01 Bed With Bathrooms, Terrace, Tv Lounge, Kitchen\nM.F : Mumty",
+    bills:[{name:"Electric",meter:"X-0000000000",address:"Owner Two S/O Father Name, Example, Lahore"}],
+    bound:{north:{d:"House",p:"House No. 2"},south:{d:"House",p:"House No. 3"},east:{d:"Road 14’",p:"Road 14’"},west:{d:"Open Plot",p:"Open Plot"}},
+    areaFard:"2 Marla 112 Sft. = 2.49 M ≈ 2.5 M", areaMap:"20’ x 28.01’ = 2.5 Marla", areaPhysical:"20’ x 28.01’ = 2.5 Marla",
+    land:{area:2.5,unit:"Marla",rate:800000},
+    floors:[
+      {name:"Ground Floor",area:468,rate:2800,basis:"As per Map"},
+      {name:"First Floor",area:468,rate:2600,basis:"As per Map"},
+      {name:"Mumty Floor",area:72,rate:1800,basis:"As per Physical"},
+    ],
+    works:[{desc:"Gate, open area Development and Other Civil Works Charges L/S…",amount:50000}],
+  });
+  [1,2,3,4,5,7,10].forEach(i=>r.docs[i].checked=true);
+  const v=["Residential","Owner Occupied - Rented.","(No Illegal occupation observed)","Provided in the report","Referred to Legal Department.","Get Clearance from Client.","Get N.E.C from Client.","Yes.","None.","Average","Average."];
+  r.fsv.forEach((f,i)=>f.value=v[i]);
+  return r;
+}
+
+const LS_R="valrep-report-v1", LS_F="valrep-firm-v1";
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+let S = { r: Object.assign(blankReport(), lsGet(LS_R)||sampleReport()), f: Object.assign(blankFirm(), lsGet(LS_F)||{}) };
+
+/* ================== HELPERS ================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{ const n=parseFloat(String(v).replace(/,/g,"")); return isFinite(n)?n:0; };
+const money=n=>Math.round(n).toLocaleString("en-US");
+const plain=v=>(v===""||v==null)?"":String(v);
+function getP(o,p){ return p.split(".").reduce((a,k)=>a==null?a:a[k],o); }
+function setP(o,p,v){ const ks=p.split("."); const last=ks.pop(); const t=ks.reduce((a,k)=>a[k],o); t[last]=v; }
+function fmtDate(v){ if(!v) return ""; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m?`${m[3]}-${m[2]}-${m[1]}.`:v; }
+
+function calc(r){
+  const keep=1-num(r.fsvPercent)/100;
+  const land=num(r.land.area)*num(r.land.rate);
+  const floors=r.floors.map(f=>num(f.area)*num(f.rate));
+  const works=r.works.map(w=>num(w.amount));
+  const bldg=floors.reduce((a,b)=>a+b,0)+works.reduce((a,b)=>a+b,0);
+  const landF=land*keep, bldgF=bldg*keep;
+  return {land,landF,floors,works,bldg,bldgF,total:land+bldg,totalF:landF+bldgF};
+}
+
+/* ================== FORM ================== */
+function fld(path,label,type="text",opts={}){
+  const v=getP(S,path)??"";
+  if(type==="textarea") return `<label class="f"><span>${label}</span><textarea data-path="${path}" rows="${opts.rows||2}">${esc(v)}</textarea></label>`;
+  return `<label class="f"><span>${label}</span><input type="${type}" data-path="${path}" ${type==="number"?'data-num step="any"':""} value="${esc(v)}" placeholder="${esc(opts.ph||"")}"></label>`;
+}
+function inp(path,ph,type="text",style=""){
+  const v=getP(S,path)??"";
+  return `<input type="${type}" data-path="${path}" ${type==="number"?'data-num step="any"':""} value="${esc(v)}" placeholder="${esc(ph)}" style="${style}">`;
+}
+function imgSlot(path,label){
+  const v=getP(S,path);
+  return `<div class="img-slot">${v?`<img src="${v}" alt="">`:`<div class="ph">No image</div>`}
+    <div><div style="font-size:12px;color:var(--muted)">${label}</div>
+    <label class="btn">${v?"Change":"Upload"}<input type="file" accept="image/*" data-img="${path}"></label>
+    ${v?`<button class="x" data-clearimg="${path}" style="font-size:12px;padding:4px 8px">Remove</button>`:""}</div></div>`;
+}
+function rmBtn(path,i){ return `<button class="x" data-rm="${path}" data-i="${i}" title="Remove">✕</button>`; }
+
+const LISTS = {
+  "r.dealers":{blank:()=>({name:"",phone:""}), html:(i,p)=>`<div class="row">${inp(p+".name","Dealer name","text","flex:2")}${inp(p+".phone","Contact no.","text","flex:1")}${rmBtn("r.dealers",i)}</div>`},
+  "r.bills":{blank:()=>({name:"",meter:"",address:""}), html:(i,p)=>`<div class="row">${inp(p+".name","Bill (e.g. Electric)","text","flex:1")}${inp(p+".meter","Meter / Ref no.","text","flex:1.2")}${rmBtn("r.bills",i)}</div><div class="row" style="margin-top:-2px">${inp(p+".address","Address on bill","text","flex:1")}</div>`},
+  "r.fsv":{blank:()=>({label:"",value:""}), html:(i,p)=>`<div class="row">${inp(p+".label","Factor","text","flex:1")}${inp(p+".value","Value","text","flex:1")}${rmBtn("r.fsv",i)}</div>`},
+  "r.floors":{blank:()=>({name:"",area:"",rate:"",basis:"As per Map"}), html:(i,p)=>`<div class="row">${inp(p+".name","Floor (e.g. First Floor)","text","flex:1.6")}${inp(p+".area","Area sft","number","flex:1")}${inp(p+".rate","Rate/sft","number","flex:1")}${rmBtn("r.floors",i)}</div><div class="row" style="margin-top:-2px">${inp(p+".basis","Basis (As per Map / As per Physical)","text","flex:1")}</div>`},
+  "r.works":{blank:()=>({desc:"",amount:""}), html:(i,p)=>`<div class="row">${inp(p+".desc","Description","text","flex:2.2")}${inp(p+".amount","Amount Rs.","number","flex:1")}${rmBtn("r.works",i)}</div>`},
+  "r.photoRows":{blank:()=>({caption:"",images:["",""]}), html:(i,p)=>`<div class="photo-row"><div class="row">${inp(p+".caption","Caption under this pair","text","flex:1")}${rmBtn("r.photoRows",i)}</div><div class="pair">${imgSlot(p+".images.0","Left photo")}${imgSlot(p+".images.1","Right photo")}</div></div>`},
+};
+function listHTML(path){
+  const L=LISTS[path], arr=getP(S,path);
+  return `<div id="list-${path.replace(/\./g,"-")}">${arr.map((_,i)=>L.html(i,`${path}.${i}`)).join("")}<button class="add" data-add="${path}">+ Add</button></div>`;
+}
+function rerenderList(path){ const el=document.getElementById("list-"+path.replace(/\./g,"-")); if(el) el.outerHTML=listHTML(path); }
+
+function sec(title,body,open=false){ return `<details class="sec"${open?" open":""}><summary>${title}</summary><div class="sec-body">${body}</div></details>`; }
+
+function renderForm(){
+  const openIdx=[...document.querySelectorAll("#form details.sec")].map(d=>d.open);
+  const r="r", f="f";
+  const docs=S.r.docs.map((d,i)=>`<div class="chk"><input type="checkbox" data-path="r.docs.${i}.checked" ${d.checked?"checked":""}>${inp(`r.docs.${i}.name`,"Document")}</div>`).join("");
+  const bound=["north","south","east","west"].map(k=>`<div class="row"><div style="width:52px;padding-top:6px;font-size:12px">To ${k[0].toUpperCase()+k.slice(1)}</div>${inp(`r.bound.${k}.d`,"As per documents","text","flex:1")}${inp(`r.bound.${k}.p`,"As per physical","text","flex:1")}</div>`).join("");
+  $("#form").innerHTML = [
+    sec("1 · Cover page",
+      fld("r.branch","Branch name (bank / branch address)","textarea")+
+      fld("r.onAccount","On account (client name)")+
+      fld("r.propertyAddress","Property address (as per documents)","textarea")+
+      imgSlot("r.frontPhoto","Front photo of property")+
+      fld("r.frontCaption","Caption under front photo"), true),
+    sec("2 · General comments / location",
+      fld("r.locationPhysical","Location as per physical","textarea")+
+      `<div class="hint">Address as per documents = the property address from the cover page.</div>`+
+      fld("r.owners","Owner(s) as per title","textarea",{rows:2})+
+      fld("r.occupied","Occupied name (e.g. Rented / Owner)")+
+      fld("r.requestedBy","Requested by","textarea",{ph:"Leave empty to use the branch name"})+
+      fld("r.identifiedBy","Identified, visited & prepared by","textarea")+
+      fld("r.dateOfVisit","Date of visit","date")+
+      fld("r.yearOfConstruction","Year of construction")+
+      fld("r.coveredDocs","Total covered area (as per documents)")+
+      fld("r.coveredPhysical","Total covered area (as per physical)")+
+      `<div class="row"><div style="flex:1">${fld("r.typeProperty","Type of property")}</div><div style="flex:1">${fld("r.typeTitle","Type of title")}</div><div style="flex:1">${fld("r.typeUse","Type of use")}</div></div>`+
+      fld("r.utilities","Basic utilities","textarea")),
+    sec("3 · Market check (property dealers)",
+      fld("r.marketText","Intro paragraph","textarea",{rows:3})+listHTML("r.dealers")),
+    sec("4 · Physical inspection & additional info",
+      fld("r.physicalText","Physical inspection","textarea",{rows:4})+
+      fld("r.additionalText","Additional information","textarea",{rows:6})+
+      `<div class="hint">{REQUESTED_BY} is replaced automatically with "Requested by" (or the branch name).</div>`),
+    sec("5 · Building details & accommodation",
+      fld("r.structural","Structural description")+
+      fld("r.finishing","Finishing / interior / exterior")+
+      fld("r.accommodation","Accommodation (one floor per line)","textarea",{rows:3})),
+    sec("6 · Utility bills", listHTML("r.bills")),
+    sec("7 · Documents provided & boundaries",
+      `<div class="sub">Documents (tick the ones provided)</div>${docs}<div class="sub">Property bounded</div>${bound}`),
+    sec("8 · Detail of area",
+      fld("r.areaFard","As per Fard & Sale Deed")+fld("r.areaMap","As per Building Map")+fld("r.areaPhysical","As per Physical Measurement")),
+    sec("9 · Basis of forced sale value", listHTML("r.fsv")),
+    sec("10 · Valuation (calculations)",
+      `<div class="sub">Land</div><div class="row"><div style="flex:1">${fld("r.land.area","Land area","number")}</div><div style="flex:.8">${fld("r.land.unit","Unit")}</div><div style="flex:1.3">${fld("r.land.rate","Rate per unit (Rs.)","number")}</div></div>`+
+      `<div class="sub">Building — covered area per floor</div>${listHTML("r.floors")}`+
+      `<div class="sub">Lump-sum items (gate, development, civil works…)</div>${listHTML("r.works")}`+
+      fld("r.fsvPercent","Forced sale deduction (%)","number")+
+      `<div class="calc" id="calcBox"></div>`, true),
+    sec("11 · Photographs & maps",
+      fld("r.photoTitle","Photo pages heading")+
+      `<div class="hint">Each row = 2 photos with one caption. 3 rows fit per page.</div>`+listHTML("r.photoRows")+
+      `<div class="sub">Satellite / Google Earth image</div>${fld("r.satTitle","Heading")}${imgSlot("r.satellite","Screenshot")}`+
+      `<div class="sub">Location plan</div>${fld("r.planTitle","Heading")}${imgSlot("r.locationPlan","Sketch / image")}`),
+    sec("⚙ Firm details & letterhead (saved on this device)",
+      fld("f.name","Firm name (shown as “For …”)")+fld("f.signatory","Signatory name")+fld("f.designation","Designation")+
+      fld("f.topMargin","Top blank space for letterhead (mm)","number")+
+      `<div class="hint">If you print on pre-printed letterhead paper, keep the space empty. Or upload a header image to print it on every page.</div>`+
+      imgSlot("f.letterhead","Letterhead header image (optional)")+
+      imgSlot("f.signature","Signature / stamp image (optional)")),
+  ].join("");
+  document.querySelectorAll("#form details.sec").forEach((d,i)=>{ if(openIdx.length) d.open=openIdx[i]; });
+  updateCalcBox();
+}
+
+function updateCalcBox(){
+  const el=$("#calcBox"); if(!el) return; const c=calc(S.r), p=num(S.r.fsvPercent);
+  el.innerHTML=`<div><span>Market value of land</span><b>Rs. ${money(c.land)}</b></div>
+  <div><span>Forced sale value of land ${p}%</span><span>Rs. ${money(c.landF)}</span></div>
+  <div><span>Market value of building</span><b>Rs. ${money(c.bldg)}</b></div>
+  <div><span>Forced sale value of building ${p}%</span><span>Rs. ${money(c.bldgF)}</span></div>
+  <div class="big"><span>TOTAL MARKET VALUE</span><span>Rs. ${money(c.total)}</span></div>
+  <div class="big" style="border:0;margin:0;padding:0"><span>TOTAL FORCED SALE VALUE</span><span>Rs. ${money(c.totalF)}</span></div>`;
+}
+
+/* ================== REPORT RENDER ================== */
+function page(inner){ const f=S.f; return `<div class="page">${f.letterhead?`<img class="lh" src="${f.letterhead}" alt="">`:""}${inner}</div>`; }
+const nl=s=>esc(s).replace(/\n/g,"<br>");
+function img(src,cls=""){ return src?`<img src="${src}" alt="">`:`<div class="ph-empty ${cls}">Photo</div>`; }
+
+function renderPages(){
+  const r=S.r, f=S.f, c=calc(r), p=num(r.fsvPercent);
+  const reqBy=r.requestedBy||r.branch;
+  const pages=[];
+
+  // Page 1 — cover
+  pages.push(page(`
+    <h2 class="title"><span class="ul" style="border-bottom-width:1.5px">VALUATION REPORT</span></h2>
+    <table class="box"><tr><td>BRANCH NAME:</td><td class="j" style="text-transform:uppercase">${nl(r.branch)}</td></tr></table>
+    <div class="cover-photo">${r.frontPhoto?`<img src="${r.frontPhoto}" alt="">`:`<div class="empty">Upload the front photo</div>`}</div>
+    <div class="cap">${esc(r.frontCaption)}</div>
+    <table class="box"><tr><td>ON ACCOUNT:</td><td class="b">${esc(r.onAccount)}</td></tr></table>
+    <table class="box"><tr><td>PROPERTY<br>ADDRESS:</td><td class="j">${nl(r.propertyAddress)}</td></tr></table>
+    <table class="box"><tr><td>MARKET VALUE:</td><td class="b">Rs. ${money(c.total)}</td></tr></table>
+    <table class="box"><tr><td>FORCED SALE<br>VALUE ${p}%:</td><td class="b">Rs. ${money(c.totalF)}</td></tr></table>`));
+
+  // Page 2 — general comments
+  const kv=[["Location as per Physical:",r.locationPhysical],["Address as per Documents:",r.propertyAddress],["Owner: (As per Title)",r.owners],["Occupied Name:",r.occupied],["Requested By:",reqBy],["Identify, Visited &amp; Prepared By:",r.identifiedBy],["Date Of Visit:",fmtDate(r.dateOfVisit)],["Year of Construction:",r.yearOfConstruction],["Total Covered Area:",[r.coveredDocs,r.coveredPhysical].filter(Boolean).join("\n")],["Type of Property:",r.typeProperty],["Type of Title:",r.typeTitle],["Type of Use:",r.typeUse],["Basic Utilities:",r.utilities]];
+  pages.push(page(`
+    <h3>1- <span class="ul">GENERAL COMMENTS: -</span></h3>
+    <h3 style="margin-top:0"><span class="ul">VALUATED LAND, LOCATION &amp; LOCALITY FEATURES:</span></h3>
+    <table class="kv">${kv.map(([k,v])=>`<tr><td>${k}</td><td class="j pre">${esc(v)}</td></tr>`).join("")}</table>
+    <h3>2. <span class="ul">MARKET CHECK:</span></h3>
+    <p>${nl(r.marketText)}</p>
+    <p>Name of property dealers and contact numbers are as below: -</p>
+    <table>${r.dealers.filter(d=>d.name||d.phone).map(d=>`<tr><td style="width:47%">${esc(d.name)}</td><td>${esc(d.phone)}</td></tr>`).join("")}</table>
+    <h3>3. <span class="ul">PHYSICAL INSPECTION: -</span></h3>
+    <p>${nl(r.physicalText)}</p>
+    <h3>4. <span class="ul">ADDITIONAL INFORMATION: -</span></h3>
+    <p>${nl(r.additionalText.replace(/\{REQUESTED_BY\}/g,reqBy.replace(/\s*\n\s*/g," ")))}</p>`));
+
+  // Page 3 — accommodation, bills, docs, area, FSV basis
+  const D=r.docs, B=r.bound, t=x=>x&&x.checked?"✓":"";
+  const orient=[["Orientation","Documents","Physical",1],["To North:",B.north.d,B.north.p],["To South:",B.south.d,B.south.p],["To East:",B.east.d,B.east.p],["To West:",B.west.d,B.west.p],["","",""]];
+  let docRows="";
+  for(let i=0;i<6;i++){
+    const o=orient[i], hdr=o[3];
+    docRows+=`<tr><td>${esc(D[i]?.name)}</td><td class="tick">${t(D[i])}</td><td>${esc(D[i+6]?.name)}</td><td class="tick">${t(D[i+6])}</td>
+      <td class="${hdr?"b":""}">${esc(o[0])}</td><td style="font-size:${hdr?"9pt;font-weight:700":"9pt"}">${esc(o[1])}</td><td style="font-size:${hdr?"9pt;font-weight:700":"9pt"}">${esc(o[2])}</td></tr>`;
+  }
+  pages.push(page(`
+    <h3>5. <span class="ul">DETAIL OF ACCOMMODATION AS BELOW:</span></h3>
+    <table>
+      <tr><td colspan="2" class="b">DETAIL OF THE BUILDING:</td></tr>
+      <tr><td class="b" style="width:40%">STRUCTURAL DESCRIPTION:</td><td>${esc(r.structural)}</td></tr>
+      <tr><td class="b">FINISHING/INTERIOR/EXTERIOR:</td><td>${esc(r.finishing)}</td></tr>
+      <tr><td class="b">ACCOMMODATION</td><td class="pre">${esc(r.accommodation)}</td></tr>
+    </table>
+    <h3>6. <span class="ul">ADDRESS VERIFICATION BY UTILITY BILLS:</span></h3>
+    <table><tr><td class="b" style="width:21%">Name of Utility Bill.</td><td class="b" style="width:18%">Meter Number.</td><td class="b">Address on Utility Bills.</td></tr>
+      ${r.bills.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.meter)}</td><td>${esc(b.address)}</td></tr>`).join("")}</table>
+    <h3>7. <span class="ul">PROVIDED DOCUMENTS AND PROPERTY IS BOUNDED IS AS BELOW:</span></h3>
+    <table><colgroup><col style="width:23%"><col style="width:6%"><col style="width:23%"><col style="width:6%"><col style="width:13%"><col style="width:13%"><col></colgroup>${docRows}</table>
+    <h3>8. <span class="ul">DETAIL OF AREA:</span></h3>
+    <table><tr><td class="b c" style="width:33%">Fard &amp; Sale Deed</td><td class="b c" style="width:33%">As Per Building Map</td><td class="b c">As Per Physical Measurement</td></tr>
+      <tr><td>${esc(r.areaFard)}</td><td class="c">${esc(r.areaMap)}</td><td>${esc(r.areaPhysical)}</td></tr></table>
+    <h3 style="margin-top:10px">9. <span class="ul">BASIS OF FORCED SALE VALUE:</span></h3>
+    <p>The forced/distress sale value of the property has been worked out on the basis of following factors:</p>
+    <table class="fsv">${r.fsv.filter(x=>x.label||x.value).map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.value)}</td></tr>`).join("")}</table>`));
+
+  // Page 4 — valuation
+  const cols=`<colgroup><col style="width:5%"><col style="width:13%"><col style="width:11%"><col style="width:18%"><col style="width:12%"><col style="width:9%"><col style="width:8%"><col style="width:5%"><col style="width:19%"></colgroup>`;
+  const unit=esc(r.land.unit||"Marla");
+  const landTbl=`<table class="val">${cols}
+    <tr><td class="c b">1</td><td colspan="3" class="b">Total Area of Land = ${esc(plain(r.land.area))} ${unit}:</td><td class="c b">${esc(plain(r.land.area))}</td><td class="c b">${unit}</td><td></td><td></td><td></td></tr>
+    <tr><td></td><td>Cost @ Rs.</td><td class="c">${r.land.rate!==""?money(num(r.land.rate)):""}</td><td>Per ${unit}</td><td></td><td></td><td></td><td>Rs.</td><td class="r">${money(c.land)}</td></tr></table>`;
+  let n=0;
+  const fl=r.floors.map((x,i)=>{ n++; return `
+    <tr><td class="b">${n}-</td><td colspan="3" class="b">Covered Area of the ${esc(x.name)}:</td><td class="c b">${esc(plain(x.area))}</td><td class="c b">Sft.</td><td>Approx.</td><td></td><td></td></tr>
+    <tr><td></td><td>Cost @ Rs.</td><td class="c">${x.rate!==""?money(num(x.rate)):""}</td><td>Per Sft.</td><td colspan="2">${esc(x.basis)}</td><td></td><td>Rs.</td><td class="r">${money(c.floors[i])}</td></tr>`; }).join("");
+  const wk=r.works.map((w,i)=>{ n++; return `<tr><td class="b">${n}-</td><td colspan="5">${esc(w.desc)}</td><td></td><td>Rs.</td><td class="r">${money(c.works[i])}</td></tr>`; }).join("");
+  const sumRow=(label,val,bold)=>`<tr><td class="r${bold?" b":""}" style="padding-right:10px">${label}</td><td class="${bold?"b":""}" style="width:9mm">Rs.</td><td class="r${bold?" b":""}" style="width:34mm">${money(val)}</td></tr>`;
+  pages.push(page(`
+    <h3>10. <span class="ul">DETAIL OF THE LAND</span></h3>
+    <h3 style="font-size:12.5pt;margin:2px 0 8px 18px">Land: -</h3>
+    ${landTbl}
+    <table class="noborder sumtbl">${sumRow("Market Value of Land",c.land,1)}${sumRow(`Forced Sale Value of Land ${p}%`,c.landF)}</table>
+    <h3 style="font-size:12.5pt;margin:2px 0 8px 18px">Building: -</h3>
+    <table class="val">${cols}${fl}${wk}</table>
+    <table class="noborder sumtbl" style="margin-top:14px">${sumRow("Market Value of Building",c.bldg,1)}${sumRow(`Forced Sale Value of Building ${p}%`,c.bldgF)}</table>
+    <table class="noborder sumtbl" style="margin-top:14px">${sumRow("Total Market Value of Land &amp; Building",c.total,1)}${sumRow("Total Forced Sale Value of Land &amp; Building",c.totalF)}</table>
+    <table class="box final" style="margin-top:22px"><tr><td>MARKET VALUE:</td><td>Rs. ${money(c.total)}</td></tr></table>
+    <table class="box final"><tr><td>FORCED SALE VALUE:</td><td>Rs. ${money(c.totalF)}</td></tr></table>
+    <div class="sig"><div class="b">Yours truly,</div>
+      ${f.signature?`<img src="${f.signature}" alt="">`:`<div class="space"></div>`}
+      <div class="b"><span class="ul">For ${esc(f.name||"Your Firm Name")}</span></div>
+      <div class="b" style="padding-left:18px">${esc(f.signatory)}</div>
+      <div style="padding-left:18px">${esc(f.designation)}</div></div>`));
+
+  // Photo pages — 3 rows per page
+  const rows=r.photoRows.filter(x=>x.caption||x.images.some(Boolean));
+  for(let i=0;i<rows.length;i+=3){
+    pages.push(page(`<div class="photo-h">${esc(r.photoTitle)}</div>`+rows.slice(i,i+3).map(x=>`
+      <div class="prow"><div class="imgs"><div>${img(x.images[0])}</div><div>${img(x.images[1])}</div></div><div class="cap">${esc(x.caption)}</div></div>`).join("")));
+  }
+  // Maps page
+  if(r.satellite||r.locationPlan){
+    pages.push(page(
+      (r.satellite?`<div class="map-h"><span class="ul">${esc(r.satTitle)}</span></div><div class="map-img"><img src="${r.satellite}" alt=""></div>`:"")+
+      (r.locationPlan?`<div class="map-h"><span class="ul">${esc(r.planTitle)}</span></div><div class="map-img"><img src="${r.locationPlan}" alt=""></div>`:"")));
+  }
+  return pages.join("");
+}
+
+let rT;
+function renderPreview(){
+  clearTimeout(rT);
+  rT=setTimeout(()=>{
+    const pv=$("#preview");
+    pv.style.setProperty("--top",(num(S.f.topMargin)||0)+"mm");
+    pv.innerHTML=renderPages();
+    fitPreview();
+    // flag pages whose content is taller than A4
+    pv.querySelectorAll(".page").forEach(pg=>{ if(pg.scrollHeight>pg.clientHeight+2 || pg.offsetHeight>pg.clientWidth*1.4145+4){ pg.insertAdjacentHTML("beforeend",'<div class="overflow-warn">Content longer than one A4 page — will be shrunk to fit</div>'); } });
+  },120);
+}
+function fitPreview(){
+  const wrap=$("#previewWrap"), pageW=210*96/25.4;
+  const z=Math.min(1,(wrap.clientWidth-32)/pageW);
+  $("#preview").style.setProperty("--z",z>0?z:1);
+}
+window.addEventListener("resize",fitPreview);
+
+/* ================== EVENTS ================== */
+let saveT;
+function persist(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    lsSet(LS_F,S.f);
+    if(lsSet(LS_R,S.r)) setStatus("Draft saved");
+    else { const lite=JSON.parse(JSON.stringify(S.r)); lite.frontPhoto="";lite.satellite="";lite.locationPlan="";lite.photoRows.forEach(x=>x.images=["",""]);
+      lsSet(LS_R,lite); setStatus("Draft saved without photos (too large) — use Save project",true); }
+  },400);
+}
+function setStatus(t,warn){ const s=$("#status"); s.textContent=t; s.style.color=warn?"#ffcf7a":""; }
+function changed(){ updateCalcBox(); renderPreview(); persist(); }
+
+$("#form").addEventListener("input",e=>{
+  const el=e.target, path=el.dataset.path; if(!path) return;
+  let v = el.type==="checkbox" ? el.checked : el.value;
+  if(el.hasAttribute("data-num")) v = el.value==="" ? "" : parseFloat(el.value);
+  setP(S,path,v); changed();
+});
+$("#form").addEventListener("change",async e=>{
+  const el=e.target; if(!el.dataset.img||!el.files[0]) return;
+  setStatus("Processing image…");
+  const keepPng = /letterhead|signature|locationPlan/.test(el.dataset.img);
+  setP(S,el.dataset.img, await loadImage(el.files[0], keepPng));
+  renderForm(); changed();
+});
+$("#form").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.add){ getP(S,t.dataset.add).push(LISTS[t.dataset.add].blank()); rerenderList(t.dataset.add); changed(); }
+  else if(t.dataset.rm){ getP(S,t.dataset.rm).splice(+t.dataset.i,1); rerenderList(t.dataset.rm); changed(); }
+  else if(t.dataset.clearimg){ setP(S,t.dataset.clearimg,""); renderForm(); changed(); }
+});
+
+function loadImage(file,keepPng){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{ const im=new Image(); im.onload=()=>{
+      const max=1800, s=Math.min(1,max/Math.max(im.width,im.height));
+      const cv=document.createElement("canvas"); cv.width=Math.round(im.width*s); cv.height=Math.round(im.height*s);
+      const cx=cv.getContext("2d"); if(!keepPng){cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);}
+      cx.drawImage(im,0,0,cv.width,cv.height);
+      res(keepPng?cv.toDataURL("image/png"):cv.toDataURL("image/jpeg",0.85));
+    }; im.onerror=rej; im.src=fr.result; };
+    fr.onerror=rej; fr.readAsDataURL(file);
+  });
+}
+
+function fileName(){ return "Valuation_Report_"+(S.r.onAccount||"Untitled").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_"); }
+
+$("#bNew").onclick=()=>{ if(!confirm("Start a new blank report? Unsaved data in the current report will be cleared (firm details are kept).")) return; S.r=blankReport(); renderForm(); changed(); };
+$("#bSample").onclick=()=>{ if(!confirm("Replace the current data with the sample report?")) return; S.r=sampleReport(); renderForm(); changed(); };
+$("#bSave").onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:"valuation-report",version:1,report:S.r,firm:S.f})],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fileName()+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("#bOpen").onclick=()=>$("#openFile").click();
+$("#openFile").onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  try{ const d=JSON.parse(await file.text()); S.r=Object.assign(blankReport(),d.report||d); if(d.firm) S.f=Object.assign(blankFirm(),d.firm); renderForm(); changed(); setStatus("Project opened"); }
+  catch(err){ alert("Could not open this file: "+err.message); }
+  e.target.value="";
+};
+
+async function buildStage(){
+  const st=$("#stage"); st.style.setProperty("--top",(num(S.f.topMargin)||0)+"mm"); st.innerHTML=renderPages();
+  await Promise.all([...st.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):null));
+  return st;
+}
+$("#bPrint").onclick=async()=>{ await buildStage(); window.print(); };
+$("#bPdf").onclick=async()=>{
+  if(!window.jspdf||!window.html2canvas){ alert("PDF library not loaded (needs internet the first time). You can use Print → Save as PDF instead."); return; }
+  const btn=$("#bPdf"); btn.disabled=true; const old=btn.textContent;
+  try{
+    const st=await buildStage(); const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:"mm",format:"a4",compress:true});
+    const pages=[...st.querySelectorAll(".page")];
+    for(let i=0;i<pages.length;i++){
+      btn.textContent=`Creating PDF ${i+1}/${pages.length}…`;
+      const cv=await html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+      let w=210,h=cv.height*210/cv.width; if(h>297.5){ w=210*297/h; h=297; }
+      if(i) pdf.addPage();
+      pdf.addImage(cv.toDataURL("image/jpeg",0.9),"JPEG",(210-w)/2,0,w,h,undefined,"FAST");
+    }
+    pdf.save(fileName()+".pdf"); setStatus("PDF downloaded");
+  }catch(err){ console.error(err); alert("PDF creation failed: "+err.message); }
+  finally{ btn.disabled=false; btn.textContent=old; $("#stage").innerHTML=""; }
+};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.body.className="show-"+b.dataset.tab;
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  if(b.dataset.tab==="preview") setTimeout(fitPreview,0);
+});
+
+renderForm(); renderPreview();
+</script>
+</body>
+</html>
