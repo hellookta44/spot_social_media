@@ -1,0 +1,58 @@
+{
+  "name": "valuation-report-generator",
+  "productName": "Valuation Report Generator",
+  "version": "1.0.0",
+  "description": "Create property valuation reports and export them as PDF.",
+  "main": "main.js",
+  "author": "Valuation Report Generator",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "copy-web": "node copy-web.js",
+    "start": "npm run copy-web && electron .",
+    "dist:win": "npm run copy-web && electron-builder --win nsis --x64",
+    "dist:mac": "npm run copy-web && electron-builder --mac dmg --x64 --arm64"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "resedit": "^1.7.2"
+  },
+  "build": {
+    "appId": "app.valuationreport.generator",
+    "productName": "Valuation Report Generator",
+    "artifactName": "Valuation-Report-Generator-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "main.js",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Valuation Report Generator",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "identity": null
+    },
+    "dmg": {
+      "title": "Valuation Report Generator"
+    },
+    "afterPack": "./afterPack.js"
+  }
+}
