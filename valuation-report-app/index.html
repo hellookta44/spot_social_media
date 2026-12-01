@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d7a64">
 <title>Valuation Report Generator</title>
 <style>
 /* Layout: step sidebar · one section form · live A4 preview. Report pages are always white paper. */
@@ -177,6 +178,27 @@ details.more .grid{margin-top:10px}
 #stage{position:absolute;left:-12000px;top:0}
 .tabsbar .tabs{display:flex}
 
+.prog{height:4px;border-radius:4px;background:var(--line);margin:8px 0 12px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .25s}
+#bMenu,.pbar{display:none}
+.pick{display:flex;gap:8px;margin-top:4px}
+.pick label{position:relative}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.sheet{position:fixed;inset:0;background:var(--shade);z-index:45;display:flex;align-items:flex-end}
+.sheet>div{width:100%;background:var(--surface);border-radius:18px 18px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+.sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--line-strong);margin:4px auto 10px}
+.sheet button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;padding:14px 10px;border-radius:12px;font-size:15.5px;font-weight:500;color:var(--ink);text-align:left}
+.sheet button:active,.sheet button:hover{background:var(--surface-2)}
+.sheet button svg.i{width:20px;height:20px;color:var(--ink-2)}
+.sheet button small{display:block;font-size:12.5px;color:var(--muted);font-weight:400}
+
+.credit{text-align:center;font-size:12px;color:var(--muted);padding:10px 0 2px;border-top:1px solid var(--line);margin-top:6px}
+#appSplash{position:fixed;inset:0;z-index:100;background:#0d7a64;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .35s ease;font-family:var(--ui)}
+#appSplash svg{width:84px;height:84px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px}
+#appSplash b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+#appSplash span{font-size:14px;opacity:.8}
+#appSplash.out{opacity:0;pointer-events:none}
+
 /* ---------- Modal ---------- */
 .modal{position:fixed;inset:0;background:var(--shade);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal>div{background:var(--surface);color:var(--ink);border-radius:14px;padding:20px;max-width:400px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
@@ -260,6 +282,45 @@ details.more .grid{margin-top:10px}
   .floor{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
   .floor .fname{grid-column:1/-1}
 }
+/* ---------- Phone ---------- */
+@media (max-width:900px){
+  input[type=text],input[type=number],input[type=date],textarea{font-size:16px;padding:11px 12px;border-radius:10px}
+  .money>input{padding-left:38px} .suffix>input{padding-right:46px}
+  .btn{height:44px;padding:0 16px;font-size:14.5px;border-radius:10px}
+  .btn.icon{width:44px} .btn.sm{height:40px;padding:0 12px;font-size:13.5px}
+  .top{gap:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+  .top .status,.top .sep,.top .tools,.top #bPdf{display:none!important}
+  #bMenu{display:inline-flex}
+  .brand{flex:1}
+  .brand>div{min-width:0}
+  .brand b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .brand span{max-width:none}
+  nav.steps{padding:8px 16px}
+  .step{padding:8px 12px}
+  .fhead{margin-bottom:12px} .fhead h2{font-size:22px}
+  .card{padding:14px;border-radius:14px}
+  .item,.photo-row{border-radius:12px}
+  .add{height:46px;border-radius:12px;font-size:14px}
+  .ffoot{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));gap:10px}
+  .ffoot .btn{flex:1;justify-content:center}
+  .chip{padding:10px 14px 10px 11px;font-size:14px}
+  .chip .box{width:18px;height:18px}
+  .drop{font-size:13px}
+  .pbar{display:flex;position:sticky;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);z-index:5}
+  .pbar .btn{flex:1;justify-content:center;height:48px;font-size:15.5px}
+  .ptool{gap:4px 12px}
+}
+@media (max-width:600px){
+  .floor{grid-template-columns:1fr 1fr}
+  .floor .amt,.landrow .amt{text-align:left;padding:0}
+  .floor .amt{grid-column:1} .floor [data-rm]{justify-self:end}
+  .landrow{grid-template-columns:1fr 1fr} .landrow .amt{grid-column:1/-1}
+  .pair2,.work-item{grid-template-columns:minmax(0,1fr) auto}
+  .pair2 .f,.work-item .f{grid-column:1}
+  .pair2 [data-rm],.work-item [data-rm]{grid-column:2;grid-row:1/span 2;align-self:center}
+  .bound{grid-template-columns:1fr 1fr}
+  .bound .hd,.bound>span:first-child{display:none}
+  .bound .dir{grid-column:1/-1;margin-top:6px}
+}
 @media (max-width:480px){ .g2,.g3{grid-template-columns:1fr} .hide-xs{display:none!important} .landrow{grid-template-columns:1fr 1fr} .sum .big{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 @media print{
@@ -287,7 +348,8 @@ details.more .grid{margin-top:10px}
     <button class="btn ghost hide-xs" id="bSample" title="Fill the form with sample data"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span class="lbl-t">Sample</span></button>
     <button class="btn ghost hide-xs" id="bPrint" title="Print"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span class="lbl-t">Print</span></button>
   </div>
-  <button class="btn primary" id="bPdf"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Download PDF</span></button>
+  <button class="btn icon ghost" id="bMenu" aria-label="Menu" title="Menu"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="btn primary" id="bPdf"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span class="pdfLbl">Download PDF</span></button>
   <input type="file" id="openFile" accept=".json,application/json" hidden>
 </header>
 <div class="tabsbar" hidden id="tabsbar"><div class="tabs"><button data-tab="form" class="on">Edit</button><button data-tab="preview">Preview</button></div></div>
@@ -300,15 +362,29 @@ details.more .grid{margin-top:10px}
   <section class="previewpane">
     <div class="ptool"><b>Preview</b><span id="pcount"></span><span class="grow"></span><span class="fig">Market <b id="pMarket">Rs. 0</b></span><span class="fig">Forced sale <b id="pFsv">Rs. 0</b></span></div>
     <div id="previewWrap"><div id="preview"></div></div>
+    <div class="pbar"><button class="btn primary" id="bPdf2"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span class="pdfLbl">Download PDF</span></button></div>
   </section>
 </div>
 <div id="stage"></div>
+<div class="sheet" id="sheet" hidden><div role="menu" aria-label="Menu"><div class="grab"></div>
+  <button data-act="bNew"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg><span>New report<small>Start a blank report</small></span></button>
+  <button data-act="bOpen"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Open project<small>Load a saved .json file</small></span></button>
+  <button data-act="bSave"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span>Save project<small>Keep the report and photos as a file</small></span></button>
+  <button data-act="bSample"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>Load sample<small>Example data to check the totals</small></span></button>
+  <button data-act="bPdf"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span><span class="pdfLbl">Download PDF</span><small>Create the A4 report</small></span></button>
+  <div class="credit">Valuation Report Generator · by Rana Usama Developer</div>
+</div></div>
+<div id="appSplash" hidden><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/><path d="m9.5 14.5 2 2 3.5-4"/></svg><b>Valuation Report Generator</b><span>by Rana Usama Developer</span></div>
 <div class="modal" id="modal" hidden><div role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h4 id="modalTitle">Are you sure?</h4><p id="modalText"></p><div class="acts"><button class="btn" id="modalNo">Cancel</button><button class="btn primary" id="modalYes">Continue</button></div></div></div>
 
 <script>
 /* ================== HOST ================== */
 const FRAMED = !!(window.claude && typeof window.claude.use==="function");
 const DL = FRAMED ? window.claude.use("downloads").catch(()=>null) : Promise.resolve(null);
+const CAP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
+const capPlugin = n => CAP ? (CAP.Plugins && CAP.Plugins[n]) || CAP.registerPlugin(n) : null;
+const TOUCH = window.matchMedia("(pointer:coarse)").matches;
+function blobToB64(blob){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(",")[1]); fr.onerror=rej; fr.readAsDataURL(blob); }); }
 const CDN = {jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", h2c:"https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"};
 function loadScript(srcs){
   return new Promise(res=>{ const next=i=>{ if(i>=srcs.length) return res(false);
@@ -327,6 +403,13 @@ function ask(title,text,yes="Continue"){
     y.onclick=()=>done(true); n.onclick=()=>done(false); document.addEventListener("keydown",key); y.focus(); });
 }
 async function saveFile(filename,blob){
+  if(CAP){
+    try{
+      const w=await capPlugin("Filesystem").writeFile({path:filename,data:await blobToB64(blob),directory:"CACHE"});
+      await capPlugin("Share").share({title:filename,url:w.uri,dialogTitle:"Save or send "+filename});
+      setStatus("Shared "+filename); return true;
+    }catch(e){ const msg=String(e&&e.message||e); setStatus(/cancel/i.test(msg)?"Sharing cancelled":"Could not share the file: "+msg,!/cancel/i.test(msg)); return false; }
+  }
   if(FRAMED){
     const dl=await DL;
     if(!dl){ setStatus("Downloads are not available here",true); return false; }
@@ -458,6 +541,8 @@ function fld(path,label,o={}){
 }
 function drop(path,label,o={}){
   const v=getP(S,path);
+  if(TOUCH && !v) return `<div class="drop${o.wide?" wide":""}" data-drop="${path}">${ic("image")}<b style="font-weight:600">${esc(label)}</b>
+    <div class="pick"><label class="btn sm"><input type="file" accept="image/*" capture="environment" data-img="${path}" aria-label="${esc(label)}: take photo">Camera</label><label class="btn sm"><input type="file" accept="image/*" data-img="${path}" aria-label="${esc(label)}: choose from gallery">Gallery</label></div></div>`;
   return `<label class="drop${v?" has":""}${o.wide?" wide":""}${o.contain?" contain":""}" data-drop="${path}">
     <input type="file" accept="image/*" data-img="${path}" aria-label="${esc(label)}">
     ${v?`<img src="${v}" alt=""><div class="acts"><span>Replace</span><button type="button" data-clearimg="${path}">Remove</button></div>`
@@ -516,8 +601,8 @@ const SECS=[
    html:()=>`<div class="card"><h3>Documents provided <small>Click to tick</small></h3><div class="chips">
       ${S.r.docs.map((d,i)=>`<label class="chip"><input type="checkbox" data-path="r.docs.${i}.checked" ${d.checked?"checked":""}><span class="box">${ic("check")}</span><span data-chipname="${i}">${esc(d.name)}</span></label>`).join("")}</div>
       <details class="more"><summary>Rename documents</summary><div class="grid g2">${S.r.docs.map((_,i)=>control(`r.docs.${i}.name`,{label:"Document "+(i+1)})).join("")}</div></details></div>
-    <div class="card"><h3>Property is bounded</h3><div class="bound"><span></span><span class="h">As per documents</span><span class="h">As per physical</span>
-      ${["north","south","east","west"].map(k=>{ const K=k[0].toUpperCase()+k.slice(1); return `<span class="h">To ${K}</span>${control(`r.bound.${k}.d`,{ph:"e.g. House",label:K+" as per documents"})}${control(`r.bound.${k}.p`,{ph:"e.g. House No. 7",label:K+" as per physical"})}`; }).join("")}</div></div>`},
+    <div class="card"><h3>Property is bounded</h3><div class="bound"><span></span><span class="h hd">As per documents</span><span class="h hd">As per physical</span>
+      ${["north","south","east","west"].map(k=>{ const K=k[0].toUpperCase()+k.slice(1); return `<span class="h dir">To ${K}</span>${control(`r.bound.${k}.d`,{ph:"Documents, e.g. House",label:K+" as per documents"})}${control(`r.bound.${k}.p`,{ph:"Physical, e.g. House No. 7",label:K+" as per physical"})}`; }).join("")}</div></div>`},
   {id:"area",t:"Detail of area",d:"Fard, map and physical",done:r=>r.areaFard||r.areaMap||r.areaPhysical,
    html:()=>`<div class="card"><h3>Area as per</h3><div class="grid">
       ${fld("r.areaFard","Fard & sale deed",{ph:"2 Marla 112 Sft. = 2.49 M ≈ 2.5 M"})}
@@ -581,7 +666,7 @@ function updateNavDone(){
 }
 function renderSection(scrollTop=true){
   const i=secIndex(), s=SECS[i], y=$("#formscroll").scrollTop;
-  $("#form").innerHTML=`<div class="fhead"><div class="eyebrow">Step ${i+1} of ${SECS.length}</div><h2>${s.t}</h2><p>${s.d}</p></div>`+s.html();
+  $("#form").innerHTML=`<div class="fhead"><div class="eyebrow">Step ${i+1} of ${SECS.length}</div><div class="prog"><i style="width:${Math.round((i+1)/SECS.length*100)}%"></i></div><h2>${s.t}</h2><p>${s.d}</p></div>`+s.html();
   $("#pos").textContent=`${i+1} / ${SECS.length}`;
   $("#bBack").disabled=i===0;
   $("#bNext").innerHTML=i===SECS.length-1?`${ic("check")}Done`:`Next${ic("next")}`;
@@ -806,8 +891,12 @@ async function buildStage(){
   return st;
 }
 $("#bPrint").onclick=async()=>{ await buildStage(); window.print(); };
+let pdfBusy=false;
+$("#bPdf2").onclick=()=>$("#bPdf").click();
 $("#bPdf").onclick=async()=>{
-  const btn=$("#bPdf"), lbl=btn.querySelector("span"), old=lbl.textContent; btn.disabled=true; lbl.textContent="Preparing…";
+  if(pdfBusy) return; pdfBusy=true;
+  const btns=[$("#bPdf"),$("#bPdf2")], lbls=btns.map(b=>b.querySelector(".pdfLbl")), old=lbls[0].textContent;
+  const say=t=>lbls.forEach(l=>l.textContent=t); btns.forEach(b=>b.disabled=true); say("Preparing…"); const lbl={set textContent(t){say(t);}};
   try{
     await LIBS;
     if(!window.jspdf||!window.html2canvas){ setStatus("PDF tools did not load. Check the internet connection and reload",true); return; }
@@ -816,14 +905,14 @@ $("#bPdf").onclick=async()=>{
     const pages=[...st.querySelectorAll(".page")];
     for(let i=0;i<pages.length;i++){
       lbl.textContent=`Page ${i+1} of ${pages.length}…`;
-      const cv=await html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+      const cv=await html2canvas(pages[i],{scale:(TOUCH||(navigator.deviceMemory&&navigator.deviceMemory<=4))?1.6:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
       let w=210,h=cv.height*210/cv.width; if(h>297.5){ w=210*297/h; h=297; }
       if(i) pdf.addPage();
       pdf.addImage(cv.toDataURL("image/jpeg",0.9),"JPEG",(210-w)/2,0,w,h,undefined,"FAST");
     }
     lbl.textContent="Saving…"; await saveFile(fileName()+".pdf", pdf.output("blob"));
   }catch(err){ console.error(err); setStatus("PDF creation failed: "+err.message,true); }
-  finally{ btn.disabled=false; lbl.textContent=old; $("#stage").innerHTML=""; }
+  finally{ btns.forEach(b=>b.disabled=false); say(old); $("#stage").innerHTML=""; pdfBusy=false; }
 };
 function showTab(tab){
   document.body.classList.remove("show-form","show-preview"); document.body.classList.add("show-"+tab);
@@ -835,7 +924,23 @@ const mq=window.matchMedia("(max-width:900px)");
 const syncTabs=()=>{ $("#tabsbar").hidden=!mq.matches; setTopH(); fitPreview(); };
 mq.addEventListener?mq.addEventListener("change",syncTabs):mq.addListener(syncTabs);
 
-if(FRAMED) $("#bPrint").hidden=true;
+if(FRAMED||CAP) $("#bPrint").hidden=true;
+if(CAP){
+  document.querySelectorAll(".pdfLbl").forEach(l=>l.textContent="Share PDF");
+  const sp=$("#appSplash"); sp.hidden=false; setTimeout(()=>{ sp.classList.add("out"); setTimeout(()=>sp.remove(),400); },1300);
+}
+const sheet=$("#sheet");
+$("#bMenu").onclick=()=>{ sheet.hidden=false; sheet.querySelector("button").focus(); };
+sheet.addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); sheet.hidden=true; if(b) $("#"+b.dataset.act).click(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") sheet.hidden=true; });
+if(CAP){
+  capPlugin("App").addListener("backButton",()=>{
+    if(!$("#modal").hidden){ $("#modalNo").click(); return; }
+    if(!sheet.hidden){ sheet.hidden=true; return; }
+    if(document.body.classList.contains("show-preview")){ showTab("form"); return; }
+    const i=secIndex(); if(i>0) go(SECS[i-1].id); else capPlugin("App").exitApp();
+  });
+}
 if(!document.body.classList.contains("show-form")&&!document.body.classList.contains("show-preview")) document.body.classList.add("show-form");
 syncTabs(); renderNav(); renderSection(); renderPreview();
 </script>
