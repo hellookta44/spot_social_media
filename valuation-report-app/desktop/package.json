@@ -10,8 +10,8 @@
   "scripts": {
     "copy-web": "node copy-web.js",
     "start": "npm run copy-web && electron .",
-    "dist:win": "npm run copy-web && electron-builder --win nsis --x64",
-    "dist:mac": "npm run copy-web && electron-builder --mac dmg --x64 --arm64"
+    "dist:win": "npm run copy-web && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "npm run copy-web && electron-builder --mac dmg --x64 --publish never && electron-builder --mac dmg --arm64 --publish never"
   },
   "devDependencies": {
     "electron": "33.2.1",
