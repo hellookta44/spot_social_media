@@ -199,6 +199,52 @@ details.more .grid{margin-top:10px}
 #appSplash span{font-size:14px;opacity:.8}
 #appSplash.out{opacity:0;pointer-events:none}
 
+/* choice controls */
+.card h3.sub{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
+.card>h3 .btn{margin-left:auto}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 13px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:500;line-height:1.2;text-align:left;transition:background .12s,border-color .12s}
+.opt:hover{border-color:var(--accent)}
+.opt svg.i{width:14px;height:14px}
+.opt.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.ghost{border-style:dashed;color:var(--ink-2)}
+.opt.ghost.on{border-style:solid;background:var(--accent-soft);color:var(--ink);border-color:var(--accent-line)}
+.opt.sm{min-height:30px;padding:4px 11px;font-size:12.5px}
+.customrow{margin-top:8px}
+.addopt{display:inline-flex;gap:6px;align-items:center}
+.addopt input{width:150px;min-height:34px;padding:6px 10px;border-radius:999px}
+.stp{display:inline-flex;align-items:center;gap:2px;padding:3px 3px 3px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);font-size:13px}
+.stp span{margin-right:6px}
+.stp b{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+.stp button{width:30px;height:30px;border-radius:50%;border:0;background:var(--surface-2);font-size:17px;line-height:1;display:grid;place-items:center}
+.stp button:disabled{opacity:.35;cursor:default}
+.stp.on{border-color:var(--accent-line);background:var(--accent-soft)}
+.stp.on button{background:var(--surface)}
+.f.auto .tag{font-style:normal;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-left:6px}
+.f.auto .tag.man{background:var(--surface-2);color:var(--warn)}
+.f.auto textarea{background:var(--surface-2)}
+.linkbtn{border:0;background:none;padding:2px 0;color:var(--accent);font-weight:600;font-size:12.5px;text-align:left}
+.recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.recent>span{font-size:12px;color:var(--muted);margin-right:2px}
+.areabox{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface-2);display:grid;gap:10px}
+.areahd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.areahd b{font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 10px;font-size:12.5px;color:var(--ink-2)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.dims{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dims .dl{font-size:12px;font-weight:550;color:var(--ink-2);display:block;margin-bottom:5px}
+.fi{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.areares{font-weight:600;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.factor{padding:12px 0;border-top:1px solid var(--line)}
+.factor:first-of-type{border-top:0;padding-top:0}
+.factor .fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.factor .fh b{font-size:13px;font-weight:600}
+.rateitem{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.rl b{display:block;font-size:13.5px} .rl small{color:var(--muted);font-size:12px}
+.floorcard>h3{font-size:15px}
+.card h3 small a{color:var(--accent);font-weight:600}
+
 /* ---------- Modal ---------- */
 .modal{position:fixed;inset:0;background:var(--shade);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal>div{background:var(--surface);color:var(--ink);border-radius:14px;padding:20px;max-width:400px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
@@ -310,6 +356,10 @@ details.more .grid{margin-top:10px}
   .ptool{gap:4px 12px}
 }
 @media (max-width:600px){
+  .opt{min-height:40px;padding:8px 14px;font-size:14px}
+  .stp{font-size:14px} .stp button{width:36px;height:36px}
+  .dims{grid-template-columns:1fr}
+  .rateitem{grid-template-columns:1fr 1fr} .rateitem .rl{grid-column:1/-1} .rateitem .amt{text-align:left;padding:0}
   .floor{grid-template-columns:1fr 1fr}
   .floor .amt,.landrow .amt{text-align:left;padding:0}
   .floor .amt{grid-column:1} .floor [data-rm]{justify-self:end}
@@ -427,28 +477,87 @@ const DEF_MARKET = "The value of the property is based on inquires, consultation
 const DOC_NAMES = ["Transfer Letter","Nazri Naqsha","Building Map","Fard Jamanbandi.","Aks Shajrah","Sale deed","Power of Attorney.","N.E.C.","Mutation Copy.","Location Plan.","Provided by Bank","Provided by client"];
 const FSV_LABELS = ["Nature of Locality.","Obtaining the Possession.","Illegal Occupation.","Title of Ownership.","Litigation Status.","Any Arrears of Govt. Dues.","Encumbrance.","Independent Access.","Encroachment.","Sale Ability.","Economic condition of area."];
 
+/* ================== OPTION LISTS ================== */
+const BANKS=["Faysal Bank Limited","Habib Bank Limited","MCB Bank Limited","United Bank Limited","Allied Bank Limited","Bank Alfalah Limited","Meezan Bank Limited","National Bank of Pakistan","Bank Al Habib Limited","Askari Bank Limited","Habib Metropolitan Bank Limited","The Bank of Punjab","JS Bank Limited","Soneri Bank Limited","Standard Chartered Bank (Pakistan) Limited","Dubai Islamic Bank Pakistan Limited","BankIslami Pakistan Limited","Al Baraka Bank (Pakistan) Limited","MCB Islamic Bank Limited","Silkbank Limited","Samba Bank Limited","Sindh Bank Limited","The Bank of Khyber","First Women Bank Limited","Summit Bank Limited"];
+const PTYPES=["Residential","Commercial","Industrial","Agricultural","Open Land","Cultivated"];
+const TTYPES=["Residential","Commercial","Industrial","Agricultural","Plot","Open Land"];
+const OCCUPIED=["Owner Occupied","Rented","Vacant","Under Construction"];
+const IDENT=["Applicant","Owner","Client","Bank Officer"];
+const Q={
+  roof:["Roof / structure",["R.C.C. Slab","R.B. Slab Roof","Truss Roof","Izhar Pre Cast","T.R. Girder","Wooden Beams"]],
+  masonry:["Masonry",["Cement Masonry","Mud Masonry"]],
+  walls:["Walls",["Walls Plastered","Walls W/O Plastered"]],
+  paint:["Paint",["I.C.I. Paint","Distemper","White Washed"]],
+  ceiling:["Ceiling",["P.O.P. Ceiling","Gypsum Board Ceiling","Wooden Ceiling"]],
+  floors:["Floors",["Tile Floors","Marble Floors","Mosaic Floors","P.C.C. Floors","Brick Floors"]],
+  doors:["Doors & windows",["Aluminum/Glass Doors/Windows","Wooden Doors/Windows"]],
+  bath:["Bathrooms",["Tiled Bath"]],
+  electric:["Electrification",["Concealed Electrification","Open Electrification"]],
+  extras:["Other features",["Iron Gate","Iron Shutter","Imported Light Fixture","Open Area Landscaping"]],
+};
+const UTIL=["Road","Water Supply","Sewerage","Sui Gas","Electricity","Phone"];
+const ROOMS={
+  Residential:["Bed","Attached Bath","Bath","TV Lounge","Drawing Room","Dining","Kitchen","Store","Porch","Garage","Terrace","Servant Quarter","Lawn","Mumty"],
+  Commercial:["Shop","Hall","Office","Bath","Kitchen","Store","Counter","Parking"],
+  Industrial:["Shed","Hall","Office","Store","Bath","Labour Quarter","Guard Room"],
+};
+const FLOOR_NAMES=["Basement","Ground Floor","First Floor","Second Floor","Third Floor","Mumty Floor"];
+const FLOOR_ABBR={"Basement":"B.F","Ground Floor":"G.F","First Floor":"F.F","Second Floor":"S.F","Third Floor":"T.F","Mumty Floor":"M.F"};
+const BASIS=["As per Map","As per Physical"];
+const BOUND_TYPES=["House","Plot","Open Plot","Road","Street","Shop","Building","Park","Mosque","Nala"];
+const FSV_OPTS={
+  "Nature of Locality.":["Residential","Commercial","Industrial","Mixed (Residential & Commercial)","Agricultural"],
+  "Obtaining the Possession.":["Owner Occupied.","Rented.","Owner Occupied - Rented.","Vacant.","Easy.","Difficult."],
+  "Illegal Occupation.":["(No Illegal occupation observed)","Illegal occupation observed"],
+  "Title of Ownership.":["Provided in the report","Not provided"],
+  "Litigation Status.":["Referred to Legal Department.","No litigation reported."],
+  "Any Arrears of Govt. Dues.":["Get Clearance from Client.","No arrears reported."],
+  "Encumbrance.":["Get N.E.C from Client.","None reported."],
+  "Independent Access.":["Yes.","No."],
+  "Encroachment.":["None.","Observed."],
+  "Sale Ability.":["Good","Average","Poor"],
+  "Economic condition of area.":["Good.","Average.","Poor."],
+  "Neighborhood.":["Middle Class","Upper Middle Class","Upper Class","Lower Middle Class"],
+  "Corner Plot.":["Yes","No"],
+  "Building Control Violations.":["None","Minor","Major"],
+  "Property Utilization.":["Fully Residential","Fully Commercial","Fully Industrial","Mixed Use"],
+  "Significant Problems.":["None","Yes"],
+};
+const EXTRA_FSV=["Neighborhood.","Corner Plot.","Building Control Violations.","Property Utilization.","Significant Problems."];
+const BILLS=["Electric","Sui Gas","Water","PTCL"];
+const CAPTIONS=["The Street View of the Property","The Front View of the Property","The Ground Floor View of the Property","The First Floor View of the Property","The Second Floor View of the Property","The Kitchen View of the Property","The Bathroom View of the Property","The Roof View of the Property","The Interior View of the Property","The Shop View of the Property"];
+const MARLA_SIZES=[225,250,272.25];
+const LAND_UNITS=["Marla","Kanal","Sft","Acre"];
+const AREA_SRC={fard:"As per Fard / Sale Deed",map:"As per Map",site:"As per Physical (site)"};
+
+function blankArea(mode){ return {mode, m:"", s:"", lf:"", li:"", wf:"", wi:""}; }
+function blankBound(){ return {t:"", n:"", same:true, pt:"", pn:"", d:"", p:""}; }
+function blankFloor(name="Ground Floor"){ return {name, areaMap:"", areaPhys:"", basis:"As per Map", area:"", rate:"", rooms:{}}; }
+
 function blankReport(){
   return {
     fsvPercent:15,
-    branch:"", onAccount:"", propertyAddress:"",
+    bank:"", branchAddr:"", branch:"", onAccount:"", propertyAddress:"",
     frontPhoto:"", frontCaption:"Front View of the said valuated property.",
-    locationPhysical:"", owners:"", occupied:"", requestedBy:"", identifiedBy:"",
+    locationPhysical:"", owners:"", occupied:"", requestedBy:"",
+    identifiedAs:"Applicant", visitedBy:"", preparedBy:"", identifiedBy:"",
     dateOfVisit:"", yearOfConstruction:"", coveredDocs:"", coveredPhysical:"",
     typeProperty:"Residential", typeTitle:"Residential", typeUse:"Residential",
     utilities:"Roads, sewerage, Water Supply, Electricity are available in this area.",
     marketText:DEF_MARKET,
     dealers:[{name:"",phone:""},{name:"",phone:""}],
     physicalText:DEF_PHYSICAL, additionalText:DEF_ADDITIONAL,
-    structural:"RCC Structure, and Cemented Walled",
-    finishing:"Painted Wall, Ceiling Roof, Tiled Flooring, Tiled Bathroom",
-    accommodation:"G.F : \nF.F : ",
+    structural:"", finishing:"", accommodation:"",
+    sel:{roof:[],masonry:[],walls:[],paint:[],ceiling:[],floors:[],doors:[],bath:[],electric:[],extras:[],
+         util:["Road","Water Supply","Sewerage","Electricity"], ageYears:"", ageMonths:"", ageState:"", renovated:false},
     bills:[{name:"Electric",meter:"",address:""}],
     docs:DOC_NAMES.map(n=>({name:n,checked:false})),
-    bound:{north:{d:"",p:""},south:{d:"",p:""},east:{d:"",p:""},west:{d:"",p:""}},
+    bound:{north:blankBound(),south:blankBound(),east:blankBound(),west:blankBound()},
+    area:{marlaSize:225, use:"fard", fard:blankArea("ms"), map:blankArea("ms"), site:blankArea("dim")},
     areaFard:"", areaMap:"", areaPhysical:"",
     fsv:FSV_LABELS.map(l=>({label:l,value:""})),
     land:{area:"",unit:"Marla",rate:""},
-    floors:[{name:"Ground Floor",area:"",rate:"",basis:"As per Map"}],
+    floors:[blankFloor("Ground Floor")],
     works:[{desc:"Gate, open area Development and Other Civil Works Charges L/S…",amount:""}],
     photoTitle:"PHOTOGRAPHS OF THE SITE",
     photoRows:[
@@ -458,38 +567,118 @@ function blankReport(){
     ],
     satellite:"", locationPlan:"",
     satTitle:"Satellite Image/Google Earth View the Site", planTitle:"Location Plan",
+    manual:{},
   };
 }
-function blankFirm(){ return {name:"",signatory:"",designation:"Principal Executive",topMargin:35,letterhead:"",signature:""}; }
+function blankFirm(){ return {name:"",signatory:"",designation:"Principal Executive",topMargin:35,letterhead:"",signature:"",
+  hist:{branches:[],people:[],dealers:[]}}; }
 
-/* Fictional sample — same figures as the reference report so the totals can be checked. */
+/* Fictional sample built like a filled inspection sheet; the figures match the reference report so the totals can be checked. */
 function sampleReport(){
   const r = blankReport();
   Object.assign(r,{
-    branch:"ABC Bank Limited, Credit Administration Dept., Main Boulevard, Gulberg, Lahore",
+    bank:"ABC Bank Limited", branchAddr:"Credit Administration Dept., Main Boulevard, Gulberg, Lahore",
     onAccount:"Mr. Sample Client",
     propertyAddress:"House Bearing Khewat No. 00/00, Khatooni No. 000, Situated at Hadbast Mouza Example, Tehsil Example, District Lahore.",
     locationPhysical:"House No. 1, Situated at Example Street, off Example Road, Hadbast Mouza Example, Tehsil Example, District Lahore.",
     owners:"1. Mr. Owner One, 2. Mr. Owner Two\n    Ss/O Mr. Father Name",
-    occupied:"Rented", identifiedBy:"Identified by the Applicant and Visited by Mr. Surveyor & prepared by Mr. Engineer.",
-    dateOfVisit:"2026-11-28", yearOfConstruction:"2-3 year old approximately",
-    coveredDocs:"1213 Sq. Ft. (As per Documents)", coveredPhysical:"1154 Sq. Ft. (As Per Physical Measurements)",
+    occupied:"Rented", identifiedAs:"Applicant", visitedBy:"Mr. Surveyor", preparedBy:"Mr. Engineer",
+    dateOfVisit:"2026-11-28", typeTitle:"Residential",
     dealers:[{name:"Example Estate Agent",phone:"0300-0000000"},{name:"Sample Real Estate",phone:"0300-1111111"}],
-    accommodation:"G.F : 01 bed with attached bath, Tv Lounge, Kitchen, Porch,\nF.F : 01 Bed With Bathrooms, Terrace, Tv Lounge, Kitchen\nM.F : Mumty",
     bills:[{name:"Electric",meter:"X-0000000000",address:"Owner Two S/O Father Name, Example, Lahore"}],
-    bound:{north:{d:"House",p:"House No. 2"},south:{d:"House",p:"House No. 3"},east:{d:"Road 14’",p:"Road 14’"},west:{d:"Open Plot",p:"Open Plot"}},
-    areaFard:"2 Marla 112 Sft. = 2.49 M ≈ 2.5 M", areaMap:"20’ x 28.01’ = 2.5 Marla", areaPhysical:"20’ x 28.01’ = 2.5 Marla",
     land:{area:2.5,unit:"Marla",rate:800000},
-    floors:[
-      {name:"Ground Floor",area:468,rate:2800,basis:"As per Map"},
-      {name:"First Floor",area:468,rate:2600,basis:"As per Map"},
-      {name:"Mumty Floor",area:72,rate:1800,basis:"As per Physical"},
-    ],
     works:[{desc:"Gate, open area Development and Other Civil Works Charges L/S…",amount:50000}],
   });
+  Object.assign(r.sel,{roof:["R.C.C. Slab"],masonry:["Cement Masonry"],walls:["Walls Plastered"],paint:["I.C.I. Paint"],ceiling:["P.O.P. Ceiling"],
+    floors:["Tile Floors"],doors:["Aluminum/Glass Doors/Windows"],bath:["Tiled Bath"],electric:["Concealed Electrification"],extras:["Iron Gate"],
+    util:["Road","Water Supply","Sewerage","Electricity"],ageYears:2});
+  r.area.fard=Object.assign(blankArea("ms"),{m:2,s:112});
+  r.area.map=Object.assign(blankArea("dim"),{lf:20,li:0,wf:28,wi:0});
+  r.area.site=Object.assign(blankArea("dim"),{lf:20,li:0,wf:28,wi:0});
+  r.floors=[
+    Object.assign(blankFloor("Ground Floor"),{areaMap:468,areaPhys:450,rate:2800,rooms:{"Bed":1,"Attached Bath":1,"TV Lounge":1,"Kitchen":1,"Porch":1}}),
+    Object.assign(blankFloor("First Floor"),{areaMap:468,areaPhys:450,rate:2600,rooms:{"Bed":1,"Bath":1,"Terrace":1,"TV Lounge":1,"Kitchen":1}}),
+    Object.assign(blankFloor("Mumty Floor"),{areaMap:72,areaPhys:72,basis:"As per Physical",rate:1800,rooms:{"Mumty":1}}),
+  ];
+  const B=(t,n)=>Object.assign(blankBound(),{t,n});
+  r.bound={north:B("House","No. 7"),south:B("House","No. 9"),east:B("Road","14’"),west:B("Open Plot","")};
   [1,2,3,4,5,7,10].forEach(i=>r.docs[i].checked=true);
   const v=["Residential","Owner Occupied - Rented.","(No Illegal occupation observed)","Provided in the report","Referred to Legal Department.","Get Clearance from Client.","Get N.E.C from Client.","Yes.","None.","Average","Average."];
   r.fsv.forEach((f,i)=>f.value=v[i]);
+  applyAuto(r);
+  return r;
+}
+
+/* ================== AUTO-WRITTEN TEXT ================== */
+const pad2=n=>String(n).padStart(2,"0");
+const ftin=(f,i)=>num(f)+num(i)/12;
+const ftinTxt=(f,i)=>num(i)?`${num(f)}’-${num(i)}”`:`${num(f)}’`;
+const dec=(n,d=2)=>String(+(+n).toFixed(d));
+function areaSft(a,ms){ return a.mode==="dim" ? ftin(a.lf,a.li)*ftin(a.wf,a.wi) : num(a.m)*ms+num(a.s); }
+function areaHas(a){ return a.mode==="dim" ? num(a.lf)>0&&num(a.wf)>0 : num(a.m)>0||num(a.s)>0; }
+function areaText(a,ms){
+  if(!areaHas(a)) return "";
+  const sft=areaSft(a,ms), marla=dec(sft/ms);
+  if(a.mode==="dim") return `${ftinTxt(a.lf,a.li)} x ${ftinTxt(a.wf,a.wi)} = ${dec(sft,1)} Sft. = ${marla} Marla`;
+  return `${num(a.m)} Marla ${num(a.s)} Sft. = ${marla} Marla`;
+}
+const joinAnd=a=>a.length<=1?a.join(""):a.length===2?`${a[0]}, and ${a[1]}`:a.slice(0,-1).join(", ")+", and "+a[a.length-1];
+const STRUCT_MAP={"R.C.C. Slab":"RCC Structure","R.B. Slab Roof":"R.B. Slab Roof Structure","Truss Roof":"Truss Roof Structure","Izhar Pre Cast":"Izhar Pre-Cast Roof","T.R. Girder":"T.R. Girder Roof","Wooden Beams":"Wooden Beam Roof","Cement Masonry":"Cemented Walled","Mud Masonry":"Mud Masonry Walls"};
+const FINISH_MAP={"I.C.I. Paint":"Painted Wall","Distemper":"Distempered Wall","White Washed":"White Washed Wall","Walls W/O Plastered":"Unplastered Wall",
+  "P.O.P. Ceiling":"P.O.P Ceiling","Gypsum Board Ceiling":"Gypsum Board Ceiling","Wooden Ceiling":"Wooden Ceiling",
+  "Tile Floors":"Tiled Flooring","Marble Floors":"Marble Flooring","Mosaic Floors":"Mosaic Flooring","P.C.C. Floors":"P.C.C Flooring","Brick Floors":"Brick Flooring",
+  "Tiled Bath":"Tiled Bathroom","Aluminum/Glass Doors/Windows":"Aluminum/Glass Doors & Windows","Wooden Doors/Windows":"Wooden Doors & Windows"};
+const COUNTED=new Set(["Bed","Attached Bath","Bath","Shop","Office","Hall","Shed","Store","Drawing Room"]);
+function boundText(t,n){ return [t,n].filter(Boolean).join(" "); }
+
+/* Each entry writes one report field from the selections. A field the user has typed over (r.manual) is left alone. */
+const AUTO={
+  "r.branch":r=>r.bank?[r.bank,r.branchAddr].filter(Boolean).join(", "):"",
+  "r.identifiedBy":r=>(r.visitedBy||r.preparedBy)?`Identified by the ${r.identifiedAs||"Applicant"}`+(r.visitedBy?` and Visited by ${r.visitedBy}`:"")+(r.preparedBy?` & prepared by ${r.preparedBy}`:"")+".":"",
+  "r.yearOfConstruction":r=>{ const s=r.sel; let t="";
+    if(s.ageState==="Newly Constructed"||s.ageState==="Under Construction") t=s.ageState;
+    else if(num(s.ageYears)>0) t=`${num(s.ageYears)}-${num(s.ageYears)+1} year old approximately`;
+    else if(num(s.ageMonths)>0) t=`${num(s.ageMonths)} months old approximately`;
+    if(t&&s.renovated) t+=", Renovated"; return t; },
+  "r.structural":r=>joinAnd([...r.sel.roof,...r.sel.masonry].map(x=>STRUCT_MAP[x]||x)),
+  "r.finishing":r=>{ const s=r.sel, out=[];
+    if(s.paint.length) s.paint.forEach(x=>out.push(FINISH_MAP[x]||x)); else s.walls.forEach(x=>out.push(x==="Walls Plastered"?"Plastered Wall":FINISH_MAP[x]||x));
+    [...s.ceiling,...s.floors,...s.bath,...s.doors,...s.electric,...s.extras].forEach(x=>out.push(FINISH_MAP[x]||x));
+    return out.join(", "); },
+  "r.utilities":r=>{ const u=r.sel.util; if(!u.length) return "";
+    if(UTIL.every(x=>u.includes(x))) return "All basic utilities (Road, Water Supply, Sewerage, Sui Gas, Electricity, Phone) are available in this area.";
+    const missing=UTIL.filter(x=>!u.includes(x)&&(x==="Sui Gas"));
+    return `${u.join(", ")} are available in this area.`+(missing.length?` ${missing.join(", ")} is not available.`:""); },
+  "r.accommodation":r=>r.floors.map(f=>{ const items=Object.entries(f.rooms||{}).filter(([,c])=>c>0).map(([k,c])=>(c>1||COUNTED.has(k))?`${pad2(c)} ${k}`:k);
+    return items.length?`${FLOOR_ABBR[f.name]||f.name} : ${items.join(", ")}`:""; }).filter(Boolean).join("\n"),
+  "r.coveredDocs":r=>{ const t=r.floors.reduce((a,f)=>a+num(f.areaMap),0); return t?`${dec(t,1)} Sq. Ft. (As per Documents)`:""; },
+  "r.coveredPhysical":r=>{ const t=r.floors.reduce((a,f)=>a+num(f.areaPhys),0); return t?`${dec(t,1)} Sq. Ft. (As Per Physical Measurements)`:""; },
+  "r.areaFard":r=>areaText(r.area.fard,r.area.marlaSize),
+  "r.areaMap":r=>areaText(r.area.map,r.area.marlaSize),
+  "r.areaPhysical":r=>areaText(r.area.site,r.area.marlaSize),
+  "r.land.area":r=>{ const a=r.area[r.area.use]; return a&&areaHas(a)?+(areaSft(a,r.area.marlaSize)/r.area.marlaSize).toFixed(2):""; },
+};
+function applyAuto(r){
+  const root={r};
+  for(const [path,gen] of Object.entries(AUTO)){
+    if(r.manual[path]) continue;
+    const v=gen(r); if(v!==""&&v!=null) setP(root,path,v);
+  }
+  r.floors.forEach(f=>{ if(f.basis==="As per Map"&&f.areaMap!=="") f.area=num(f.areaMap); else if(f.basis==="As per Physical"&&f.areaPhys!=="") f.area=num(f.areaPhys); });
+  for(const b of Object.values(r.bound)){ if(b.t||b.n){ b.d=boundText(b.t,b.n); b.p=b.same?b.d:boundText(b.pt,b.pn); } }
+}
+function deepMerge(def,val){
+  if(val==null) return def;
+  if(Array.isArray(def)||typeof def!=="object") return val;
+  const out=Object.assign({},def);
+  for(const k of Object.keys(val)) out[k]=(def[k]&&typeof def[k]==="object"&&!Array.isArray(def[k]))?deepMerge(def[k],val[k]):val[k];
+  return out;
+}
+function loadReport(saved){
+  const r=deepMerge(blankReport(),saved||{});
+  r.floors=r.floors.map(f=>Object.assign(blankFloor(f.name),f,{areaMap:f.areaMap!=null?f.areaMap:f.area??""}));
+  for(const k of ["north","south","east","west"]){ const b=r.bound[k]; if(b&&b.t==null){ r.bound[k]=Object.assign(blankBound(),{t:b.d||"",same:(b.p||"")===(b.d||""),pt:b.p||""}); } }
+  if(saved && !saved.sel){ ["r.structural","r.finishing","r.accommodation","r.utilities","r.yearOfConstruction","r.coveredDocs","r.coveredPhysical","r.areaFard","r.areaMap","r.areaPhysical","r.land.area","r.identifiedBy","r.branch"].forEach(p=>{ if(getP({r},p)) r.manual[p]=true; }); }
   return r;
 }
 
@@ -497,7 +686,7 @@ const LS_R="valrep-report-v1", LS_F="valrep-firm-v1", LS_U="valrep-ui-v1";
 function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
 
-let S = { r: Object.assign(blankReport(), lsGet(LS_R)||sampleReport()), f: Object.assign(blankFirm(), lsGet(LS_F)||{}) };
+let S = { r: lsGet(LS_R)?loadReport(lsGet(LS_R)):null, f: deepMerge(blankFirm(), lsGet(LS_F)||{}) };
 let UI = Object.assign({sec:"cover"}, lsGet(LS_U)||{});
 
 /* ================== HELPERS ================== */
@@ -512,7 +701,7 @@ function fmtDate(v){ if(!v) return ""; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(
 const IC={
   plus:'<path d="M12 5v14M5 12h14"/>', trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
   check:'<path d="m5 12 5 5 9-10"/>', image:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9.5" r="1.5"/>',
-  next:'<path d="m9 6 6 6-6 6"/>',
+  next:'<path d="m9 6 6 6-6 6"/>', edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 
@@ -554,76 +743,156 @@ const addBtn=(path,label)=>`<button type="button" class="add" data-add="${path}"
 
 const BLANK = {
   "r.dealers":()=>({name:"",phone:""}), "r.bills":()=>({name:"",meter:"",address:""}), "r.fsv":()=>({label:"",value:""}),
-  "r.floors":()=>({name:"",area:"",rate:"",basis:"As per Map"}), "r.works":()=>({desc:"",amount:""}),
+  "r.floors":()=>blankFloor(""), "r.works":()=>({desc:"",amount:""}),
   "r.photoRows":()=>({caption:"",images:["",""]}),
 };
 
+
+/* ================== CHOICE CONTROLS ================== */
+/* Single choice: one value from a list, or "Custom" to type your own. */
+function pick(path,opts,o={}){
+  const v=String(val(path)??""), isCustom=v!==""&&!opts.includes(v);
+  const showCustom=isCustom||UI.custom===path;
+  return `<div class="opts" role="radiogroup">${opts.map(x=>`<button type="button" class="opt${x===v?" on":""}" role="radio" aria-checked="${x===v}" data-pick="${path}" data-val="${esc(x)}">${esc(x)}</button>`).join("")}${o.custom===false?"":`<button type="button" class="opt ghost${showCustom?" on":""}" data-pickcustom="${path}">${ic("edit")}Custom</button>`}</div>
+    ${showCustom&&o.custom!==false?`<div class="customrow">${control(path,{ph:o.ph||"Type your own",label:"Custom value"})}</div>`:""}`;
+}
+/* Multiple choice: toggles items in an array; "Add" puts in your own item. */
+function multi(path,opts){
+  const arr=getP(S,path)||[], extra=arr.filter(x=>!opts.includes(x));
+  return `<div class="opts">${[...opts,...extra].map(x=>`<button type="button" class="opt${arr.includes(x)?" on":""}" aria-pressed="${arr.includes(x)}" data-toggle="${path}" data-val="${esc(x)}">${arr.includes(x)?ic("check"):""}${esc(x)}</button>`).join("")}
+    <span class="addopt"><input type="text" placeholder="Add other…" data-addto="${path}" aria-label="Add another option"><button type="button" class="opt ghost" data-addbtn="${path}">${ic("plus")}Add</button></span></div>`;
+}
+/* Counter for room numbers etc. */
+function stepper(path,label){
+  const n=num(getP(S,path));
+  return `<div class="stp${n>0?" on":""}"><span>${esc(label)}</span><button type="button" data-step="${path}" data-d="-1" aria-label="Fewer ${esc(label)}" ${n<=0?"disabled":""}>−</button><b>${n}</b><button type="button" data-step="${path}" data-d="1" aria-label="More ${esc(label)}">+</button></div>`;
+}
+/* A report sentence the app writes from the selections; it stays editable. */
+function autoText(path,label,o={}){
+  const man=S.r.manual[path];
+  return `<label class="f auto" for="${path}"><span>${label} <i class="tag${man?" man":""}">${man?"Edited by you":"Written automatically"}</i></span>${control(path,{type:"textarea",rows:o.rows||2})}
+    ${man?`<button type="button" class="linkbtn" data-unmanual="${path}">Use the automatic text again</button>`:`<em>Change the choices above, or type here to write it yourself.</em>`}</label>`;
+}
+function recent(list,attr,labelFn){
+  if(!list||!list.length) return "";
+  return `<div class="recent"><span>Recent:</span>${list.map((x,i)=>`<button type="button" class="opt sm" ${attr}="${i}">${esc(labelFn(x))}</button>`).join("")}</div>`;
+}
+function areaInput(key){
+  const a=S.r.area[key], base=`r.area.${key}`, ms=S.r.area.marlaSize;
+  const res=areaHas(a)?`<div class="areares">${esc(areaText(a,ms))}</div>`:"";
+  return `<div class="areabox"><div class="areahd"><b>${AREA_SRC[key]}</b>
+      <div class="seg"><button type="button" class="${a.mode==="ms"?"on":""}" data-pick="${base}.mode" data-val="ms">Marla + Sft</button><button type="button" class="${a.mode==="dim"?"on":""}" data-pick="${base}.mode" data-val="dim">Length × Width</button></div></div>
+    ${a.mode==="ms"
+      ?`<div class="grid g2">${fld(base+".m","Marla",{type:"number"})}${fld(base+".s","Sft",{type:"number"})}</div>`
+      :`<div class="dims"><div><span class="dl">Length</span><div class="fi">${control(base+".lf",{type:"number",suffix:"ft",label:"Length feet"})}${control(base+".li",{type:"number",suffix:"in",label:"Length inches"})}</div></div>
+         <div><span class="dl">Width</span><div class="fi">${control(base+".wf",{type:"number",suffix:"ft",label:"Width feet"})}${control(base+".wi",{type:"number",suffix:"in",label:"Width inches"})}</div></div></div>`}
+    <div data-live="area-${key}">${res}</div></div>`;
+}
+function bankSelect(){
+  const v=S.r.bank, isOther=v&&!BANKS.includes(v);
+  return `<label class="f" for="bankSel"><span>Bank</span><select id="bankSel" data-bank>${["<option value=\"\">Choose a bank…</option>",...BANKS.map(b=>`<option${b===v?" selected":""}>${esc(b)}</option>`),`<option value="__other"${isOther||UI.custom==="r.bank"?" selected":""}>Other bank (type the name)</option>`].join("")}</select></label>
+    ${isOther||UI.custom==="r.bank"?`<div class="customrow">${control("r.bank",{ph:"Bank name",label:"Bank name"})}</div>`:""}`;
+}
+
 /* ================== SECTIONS ================== */
+const roomList=()=>ROOMS[S.r.typeProperty]||ROOMS.Residential;
 const SECS=[
-  {id:"cover",t:"Cover page",d:"Bank, client and front photo",done:r=>r.branch&&r.onAccount&&r.propertyAddress,
-   html:()=>`<div class="card"><h3>Report for</h3><div class="grid">
-      ${fld("r.branch","Branch name",{type:"textarea",ph:"Bank name, department and branch address"})}
-      ${fld("r.onAccount","On account of",{ph:"Mr. Client Name"})}
-      ${fld("r.propertyAddress","Property address (as per documents)",{type:"textarea",rows:3})}</div></div>
+  {id:"cover",t:"Bank & client",d:"Who the report is for",done:r=>r.branch&&r.onAccount&&r.propertyAddress,
+   html:()=>`<div class="card"><h3>Bank</h3><div class="grid">
+      ${bankSelect()}
+      ${fld("r.branchAddr","Branch / department & address",{type:"textarea",ph:"e.g. CAD-CF, G.F, Gulberg Centre, 1-C Sikandar Malhi Road, Lahore"})}
+      ${recent(S.f.hist.branches,"data-recentbranch",x=>[x.bank,x.addr].filter(Boolean).join(", "))}
+      ${autoText("r.branch","Branch name as printed")}</div></div>
+    <div class="card"><h3>Client &amp; property</h3><div class="grid">
+      ${fld("r.onAccount","Client name (on account of)",{ph:"Mr. Client Name"})}
+      ${fld("r.propertyAddress","Property address as per documents",{type:"textarea",rows:3,ph:"House Bearing Khewat No. …, Khatooni No. …, Mouza …, Tehsil …, District …"})}
+      ${fld("r.locationPhysical","Location as per physical visit",{type:"textarea",ph:"House No. …, Street …, off … Road, …"})}</div></div>
     <div class="card"><h3>Front photo <small>Shown large on the cover</small></h3>
       ${drop("r.frontPhoto","Front view of the property",{wide:true})}
       <div class="grid" style="margin-top:12px">${fld("r.frontCaption","Caption")}</div></div>`},
-  {id:"general",t:"Property details",d:"Location, owner and visit",done:r=>r.locationPhysical&&r.owners&&r.dateOfVisit,
-   html:()=>`<div class="card"><h3>Location &amp; ownership</h3><div class="grid">
-      ${fld("r.locationPhysical","Location as per physical",{type:"textarea"})}
-      ${fld("r.owners","Owner(s) as per title",{type:"textarea",hint:"Address as per documents is taken from the cover page."})}
-      <div class="grid g2">${fld("r.occupied","Occupied by",{ph:"Rented / Owner"})}${fld("r.dateOfVisit","Date of visit",{type:"date"})}</div>
-      ${fld("r.requestedBy","Requested by",{type:"textarea",ph:"Leave empty to use the branch name"})}
-      ${fld("r.identifiedBy","Identified, visited & prepared by",{type:"textarea"})}</div></div>
-    <div class="card"><h3>Construction</h3><div class="grid">
-      ${fld("r.yearOfConstruction","Year of construction",{ph:"2-3 year old approximately"})}
-      <div class="grid g2">${fld("r.coveredDocs","Covered area (documents)")}${fld("r.coveredPhysical","Covered area (physical)")}</div>
-      <div class="grid g3">${fld("r.typeProperty","Type of property")}${fld("r.typeTitle","Type of title")}${fld("r.typeUse","Type of use")}</div>
-      ${fld("r.utilities","Basic utilities",{type:"textarea"})}</div></div>`},
+  {id:"general",t:"Property & visit",d:"Type, owner, occupancy, visit",done:r=>r.owners&&r.dateOfVisit&&r.occupied,
+   html:()=>`<div class="card"><h3>Type of property</h3>${pick("r.typeProperty",PTYPES)}
+      <h3 class="sub">Type of title</h3>${pick("r.typeTitle",TTYPES)}
+      <h3 class="sub">Type of use</h3>${pick("r.typeUse",PTYPES)}</div>
+    <div class="card"><h3>Ownership &amp; occupancy</h3><div class="grid">
+      ${fld("r.owners","Owner(s) as per title",{type:"textarea",ph:"1. Mr. …, 2. Mr. …  S/O Mr. …"})}</div>
+      <h3 class="sub">Occupied by</h3>${pick("r.occupied",OCCUPIED)}</div>
+    <div class="card"><h3>Visit</h3><div class="grid">
+      ${fld("r.dateOfVisit","Date of visit",{type:"date"})}</div>
+      <h3 class="sub">Identified by the</h3>${pick("r.identifiedAs",IDENT)}
+      <div class="grid g2" style="margin-top:12px">${fld("r.visitedBy","Visited by",{ph:"Mr. …"})}${fld("r.preparedBy","Prepared by",{ph:"Mr. …"})}</div>
+      ${recent(S.f.hist.people,"data-recentperson",x=>x)}
+      <div class="grid" style="margin-top:12px">${autoText("r.identifiedBy","Line in the report")}
+      ${fld("r.requestedBy","Requested by",{type:"textarea",ph:"Leave empty to use the branch name"})}</div></div>`},
+  {id:"quality",t:"Construction quality",d:"Tick what you saw",done:r=>r.sel.roof.length&&(r.sel.floors.length||r.sel.paint.length),
+   html:()=>`<div class="card"><h3>Quality of main construction <small>Tap all that apply</small></h3>
+      ${Object.entries(Q).map(([k,[label,opts]])=>`<h3 class="sub">${label}</h3>${multi("r.sel."+k,opts)}`).join("")}</div>
+    <div class="card"><h3>Age of building</h3>
+      <div class="opts">${stepper("r.sel.ageYears","Years")}${stepper("r.sel.ageMonths","Months")}</div>
+      <h3 class="sub">Status</h3>${pick("r.sel.ageState",["Newly Constructed","Under Construction"],{custom:false})}
+      <div class="opts" style="margin-top:8px"><button type="button" class="opt${S.r.sel.renovated?" on":""}" data-flag="r.sel.renovated">${S.r.sel.renovated?ic("check"):""}Renovated</button></div></div>
+    <div class="card"><h3>Basic facilities / utilities</h3>${multi("r.sel.util",UTIL)}</div>
+    <div class="card"><h3>Report wording</h3><div class="grid">
+      ${autoText("r.structural","Structural description")}${autoText("r.finishing","Finishing / interior / exterior")}
+      ${autoText("r.yearOfConstruction","Year of construction")}${autoText("r.utilities","Basic utilities")}</div></div>`},
+  {id:"floors",t:"Floors & rooms",d:"Covered area and accommodation",done:r=>r.floors.some(f=>num(f.areaMap)||num(f.areaPhys)),
+   html:()=>`<div class="items">${S.r.floors.map((f,i)=>`<div class="card floorcard"><h3>${esc(f.name||"Floor "+(i+1))}${rm("r.floors",i)}</h3>
+      ${pick(`r.floors.${i}.name`,FLOOR_NAMES,{ph:"e.g. Shop Floor"})}
+      <div class="grid g2" style="margin-top:12px">${fld(`r.floors.${i}.areaMap`,"Covered area as per map",{type:"number",suffix:"sft"})}${fld(`r.floors.${i}.areaPhys`,"Covered area as per physical",{type:"number",suffix:"sft"})}</div>
+      <h3 class="sub">Area used for valuation</h3>${pick(`r.floors.${i}.basis`,BASIS,{ph:"e.g. As per Approved Map"})}
+      <h3 class="sub">Accommodation <small>${esc(S.r.typeProperty)} rooms</small></h3>
+      <div class="opts">${[...new Set([...roomList(),...Object.keys(f.rooms||{})])].map(k=>stepper(`r.floors.${i}.rooms.${k}`,k)).join("")}</div>
+      <span class="addopt" style="margin-top:8px"><input type="text" placeholder="Other room…" data-addroom="${i}" aria-label="Add another room"><button type="button" class="opt ghost" data-addroombtn="${i}">${ic("plus")}Add room</button></span>
+    </div>`).join("")}</div>
+    <button type="button" class="add" data-addfloor>${ic("plus")}Add floor</button>
+    <div class="card" style="margin-top:14px"><h3>Report wording</h3><div class="grid">
+      ${autoText("r.accommodation","Accommodation",{rows:4})}
+      <div class="grid g2">${autoText("r.coveredDocs","Total covered area (documents)")}${autoText("r.coveredPhysical","Total covered area (physical)")}</div></div></div>`},
+  {id:"land",t:"Land area",d:"Fard, map and site measurement",done:r=>r.areaFard||r.areaMap||r.areaPhysical,
+   html:()=>`<div class="card"><h3>Marla size <small>Square feet in one Marla</small></h3>${pick("r.area.marlaSize",MARLA_SIZES.map(String),{ph:"e.g. 270"})}
+      <p class="hint" style="margin-top:8px">Lahore revenue records usually use 225 sft. Pick what your documents use.</p></div>
+    <div class="card"><h3>Enter the area</h3><div class="grid">${areaInput("fard")}${areaInput("map")}${areaInput("site")}</div></div>
+    <div class="card"><h3>Land area for valuation</h3>
+      ${pick("r.area.use",Object.keys(AREA_SRC),{custom:false}).replace(/>(fard|map|site)</g,(m,k)=>">"+AREA_SRC[k].replace("As per ","")+"<")}
+      <div class="landrow" style="margin-top:12px">${fld("r.land.area","Land area",{type:"number",hint:S.r.manual["r.land.area"]?"Typed by you":"Calculated from the choice above"})}${fld("r.land.unit","Unit",{list:"unitList"})}<span></span><span></span></div>
+      <datalist id="unitList">${LAND_UNITS.map(u=>`<option value="${u}">`).join("")}</datalist>
+      ${S.r.manual["r.land.area"]?`<button type="button" class="linkbtn" data-unmanual="r.land.area">Use the calculated area again</button>`:""}</div>
+    <div class="card"><h3>Report wording</h3><div class="grid">${autoText("r.areaFard","As per Fard & sale deed")}${autoText("r.areaMap","As per building map")}${autoText("r.areaPhysical","As per physical measurement")}</div></div>`},
+  {id:"bound",t:"Boundaries",d:"What is on each side",done:r=>Object.values(r.bound).some(b=>b.d),
+   html:()=>["north","south","east","west"].map(k=>{ const b=S.r.bound[k], K=k[0].toUpperCase()+k.slice(1), base=`r.bound.${k}`;
+     return `<div class="card"><h3>To ${K}<small>${esc(b.d||"")}</small></h3>${pick(base+".t",BOUND_TYPES,{custom:true,ph:"e.g. Petrol Pump"})}
+       <div class="grid" style="margin-top:10px">${fld(base+".n","Detail",{ph:"e.g. No. 7  or  14’ wide"})}</div>
+       <div class="opts" style="margin-top:10px"><button type="button" class="opt${b.same?" on":""}" data-flag="${base}.same">${b.same?ic("check"):""}Physical is the same as documents</button></div>
+       ${b.same?"":`<h3 class="sub">As per physical</h3>${pick(base+".pt",BOUND_TYPES,{ph:"e.g. Petrol Pump"})}<div class="grid" style="margin-top:10px">${fld(base+".pn","Detail (physical)",{ph:"e.g. House No. 7"})}</div>`}</div>`; }).join("")},
+  {id:"fsv",t:"Locality & forced sale",d:"One tap per factor",done:r=>r.fsv.filter(x=>x.value).length>=6,
+   html:()=>`<div class="card"><h3>Basis of forced sale value</h3>${S.r.fsv.map((x,i)=>`<div class="factor"><div class="fh"><b>${esc(x.label.replace(/\.$/,""))}</b>${rm("r.fsv",i)}</div>
+      ${FSV_OPTS[x.label]?pick(`r.fsv.${i}.value`,FSV_OPTS[x.label]):`<div class="grid g2">${control(`r.fsv.${i}.label`,{label:"Factor"})}${control(`r.fsv.${i}.value`,{label:"Finding",ph:"Finding"})}</div>`}</div>`).join("")}
+      <h3 class="sub">Add a factor</h3><div class="opts">${EXTRA_FSV.filter(l=>!S.r.fsv.some(x=>x.label===l)).map(l=>`<button type="button" class="opt ghost" data-addfactor="${esc(l)}">${ic("plus")}${esc(l.replace(/\.$/,""))}</button>`).join("")}
+      <button type="button" class="opt ghost" data-add="r.fsv">${ic("plus")}Other factor</button></div></div>`},
   {id:"market",t:"Market check",d:"Property dealers consulted",done:r=>r.dealers.some(d=>d.name),
-   html:()=>`<div class="card"><h3>Intro paragraph</h3>${control("r.marketText",{type:"textarea",rows:3,label:"Market check intro"})}</div>
-    <div class="card"><h3>Property dealers</h3><div class="items">${S.r.dealers.map((_,i)=>`<div class="item pair2">
-      ${fld(`r.dealers.${i}.name`,"Name")}${fld(`r.dealers.${i}.phone`,"Contact number")}${rm("r.dealers",i)}</div>`).join("")}</div>
-      ${addBtn("r.dealers","Add dealer")}</div>`},
-  {id:"notes",t:"Inspection notes",d:"Standard paragraphs",done:r=>r.physicalText&&r.additionalText,
-   html:()=>`<div class="card"><h3>Physical inspection</h3>${control("r.physicalText",{type:"textarea",rows:5,label:"Physical inspection"})}</div>
-    <div class="card"><h3>Additional information</h3>${control("r.additionalText",{type:"textarea",rows:8,label:"Additional information"})}
-      <p class="hint">{REQUESTED_BY} is replaced with “Requested by”, or the branch name if that is empty.</p></div>`},
-  {id:"building",t:"Building",d:"Structure and accommodation",done:r=>r.structural&&r.accommodation.replace(/[GFM.\s:]/g,""),
-   html:()=>`<div class="card"><h3>Detail of the building</h3><div class="grid">
-      ${fld("r.structural","Structural description")}${fld("r.finishing","Finishing / interior / exterior")}
-      ${fld("r.accommodation","Accommodation",{type:"textarea",rows:4,hint:"One floor per line, e.g. G.F : 01 bed with attached bath, Kitchen"})}</div></div>`},
+   html:()=>`<div class="card"><h3>Property dealers</h3>${recent(S.f.hist.dealers,"data-recentdealer",x=>x.name+(x.phone?" · "+x.phone:""))}
+      <div class="items" style="margin-top:8px">${S.r.dealers.map((_,i)=>`<div class="item pair2">
+      ${fld(`r.dealers.${i}.name`,"Name")}${fld(`r.dealers.${i}.phone`,"Contact number",{ph:"03xx-xxxxxxx"})}${rm("r.dealers",i)}</div>`).join("")}</div>
+      ${addBtn("r.dealers","Add dealer")}</div>
+    <div class="card"><h3>Intro paragraph</h3>${control("r.marketText",{type:"textarea",rows:3,label:"Market check intro"})}</div>`},
   {id:"bills",t:"Utility bills",d:"Address verification",done:r=>r.bills.some(b=>b.meter||b.address),
-   html:()=>`<div class="card"><h3>Bills checked</h3><div class="items">${S.r.bills.map((_,i)=>`<div class="item bill">
-      ${fld(`r.bills.${i}.name`,"Bill",{ph:"Electric / Gas / Water"})}${fld(`r.bills.${i}.meter`,"Meter / reference no.")}${rm("r.bills",i)}
-      <div class="full">${fld(`r.bills.${i}.address`,"Name & address on bill")}</div></div>`).join("")}</div>${addBtn("r.bills","Add bill")}</div>`},
-  {id:"docs",t:"Documents & boundaries",d:"Papers provided, bounded by",done:r=>r.docs.some(d=>d.checked)&&Object.values(r.bound).some(b=>b.d||b.p),
-   html:()=>`<div class="card"><h3>Documents provided <small>Click to tick</small></h3><div class="chips">
+   html:()=>`${S.r.bills.map((b,i)=>`<div class="card"><h3>Bill ${i+1}${rm("r.bills",i)}</h3>${pick(`r.bills.${i}.name`,BILLS)}
+      <div class="grid" style="margin-top:12px">${fld(`r.bills.${i}.meter`,"Meter / reference no.")}${fld(`r.bills.${i}.address`,"Name & address on bill")}</div></div>`).join("")}${addBtn("r.bills","Add bill")}`},
+  {id:"docs",t:"Documents",d:"Papers provided",done:r=>r.docs.some(d=>d.checked),
+   html:()=>`<div class="card"><h3>Documents provided <small>Tap to tick</small></h3><div class="chips">
       ${S.r.docs.map((d,i)=>`<label class="chip"><input type="checkbox" data-path="r.docs.${i}.checked" ${d.checked?"checked":""}><span class="box">${ic("check")}</span><span data-chipname="${i}">${esc(d.name)}</span></label>`).join("")}</div>
-      <details class="more"><summary>Rename documents</summary><div class="grid g2">${S.r.docs.map((_,i)=>control(`r.docs.${i}.name`,{label:"Document "+(i+1)})).join("")}</div></details></div>
-    <div class="card"><h3>Property is bounded</h3><div class="bound"><span></span><span class="h hd">As per documents</span><span class="h hd">As per physical</span>
-      ${["north","south","east","west"].map(k=>{ const K=k[0].toUpperCase()+k.slice(1); return `<span class="h dir">To ${K}</span>${control(`r.bound.${k}.d`,{ph:"Documents, e.g. House",label:K+" as per documents"})}${control(`r.bound.${k}.p`,{ph:"Physical, e.g. House No. 7",label:K+" as per physical"})}`; }).join("")}</div></div>`},
-  {id:"area",t:"Detail of area",d:"Fard, map and physical",done:r=>r.areaFard||r.areaMap||r.areaPhysical,
-   html:()=>`<div class="card"><h3>Area as per</h3><div class="grid">
-      ${fld("r.areaFard","Fard & sale deed",{ph:"2 Marla 112 Sft. = 2.49 M ≈ 2.5 M"})}
-      ${fld("r.areaMap","Building map",{ph:"20’ x 28.01’ = 2.5 Marla"})}
-      ${fld("r.areaPhysical","Physical measurement",{ph:"20’ x 28.01’ = 2.5 Marla"})}</div></div>`},
-  {id:"fsv",t:"Forced sale basis",d:"Factors behind the FSV",done:r=>r.fsv.filter(x=>x.value).length>=3,
-   html:()=>`<div class="card"><h3>Factors</h3><div class="items">${S.r.fsv.map((_,i)=>`<div class="item pair2">
-      ${fld(`r.fsv.${i}.label`,"Factor")}${fld(`r.fsv.${i}.value`,"Finding")}${rm("r.fsv",i)}</div>`).join("")}</div>${addBtn("r.fsv","Add factor")}</div>`},
-  {id:"valuation",t:"Valuation",d:"Land, floors and rates",done:r=>calc(r).total>0,
-   html:()=>`<div class="card"><h3>Land</h3><div class="landrow">
-      ${fld("r.land.area","Land area",{type:"number"})}${fld("r.land.unit","Unit")}${fld("r.land.rate","Rate per unit",{type:"number",money:true})}
+      <details class="more"><summary>Rename documents</summary><div class="grid g2">${S.r.docs.map((_,i)=>control(`r.docs.${i}.name`,{label:"Document "+(i+1)})).join("")}</div></details></div>`},
+  {id:"valuation",t:"Valuation",d:"Rates and totals",done:r=>calc(r).total>0,
+   html:()=>`<div class="card"><h3>Land <small>${esc(dec(num(S.r.land.area)))} ${esc(S.r.land.unit)} · <a href="#" data-go="land">change</a></small></h3><div class="landrow">
+      ${fld("r.land.rate","Rate per "+esc(S.r.land.unit||"Marla"),{type:"number",money:true})}<span></span><span></span>
       <div class="amt"><small>Value</small><span data-live="land"></span></div></div></div>
-    <div class="card"><h3>Building <small>Covered area per floor</small></h3><div class="items">${S.r.floors.map((_,i)=>`<div class="item floor">
-      <div class="fname">${fld(`r.floors.${i}.name`,"Floor",{ph:"Ground Floor"})}</div>${fld(`r.floors.${i}.area`,"Area",{type:"number",suffix:"sft"})}${fld(`r.floors.${i}.rate`,"Rate / sft",{type:"number",money:true})}
-      <div class="amt"><small>Amount</small><span data-live="floor-${i}"></span></div>${rm("r.floors",i)}
-      <div class="basis">${control(`r.floors.${i}.basis`,{list:"basisList",ph:"As per Map / As per Physical",label:"Basis"})}</div></div>`).join("")}</div>
-      ${addBtn("r.floors","Add floor")}<datalist id="basisList"><option value="As per Map"><option value="As per Physical"><option value="As per Documents"></datalist></div>
+    <div class="card"><h3>Building <small><a href="#" data-go="floors">Edit floors</a></small></h3><div class="items">${S.r.floors.map((f,i)=>`<div class="item rateitem">
+      <div class="rl"><b>${esc(f.name)}</b><small>${esc(dec(num(f.area),1))} sft · ${esc(f.basis)}</small></div>${fld(`r.floors.${i}.rate`,"Rate / sft",{type:"number",money:true})}
+      <div class="amt"><small>Amount</small><span data-live="floor-${i}"></span></div></div>`).join("")}</div></div>
     <div class="card"><h3>Lump-sum items <small>Gate, development, civil works</small></h3><div class="items">${S.r.works.map((_,i)=>`<div class="item work-item">
       ${fld(`r.works.${i}.desc`,"Description")}${fld(`r.works.${i}.amount`,"Amount",{type:"number",money:true})}${rm("r.works",i)}</div>`).join("")}</div>
       ${addBtn("r.works","Add item")}</div>
-    <div class="card"><h3>Forced sale value</h3><div class="grid g2">${fld("r.fsvPercent","Deduction",{type:"number",suffix:"%",hint:"Forced sale value is the market value minus this percentage."})}</div></div>
+    <div class="card"><h3>Forced sale deduction</h3>${pick("r.fsvPercent",["10","15","20","25"].map(String),{ph:"e.g. 18"})}</div>
     <div class="sum">
       <div class="row"><span>Market value of land</span><b data-live="land2"></b></div>
       <div class="row"><span>Market value of building</span><b data-live="bldg"></b></div>
@@ -634,12 +903,18 @@ const SECS=[
   {id:"photos",t:"Photos & maps",d:"Site photos, satellite, plan",done:r=>r.frontPhoto&&r.photoRows.some(x=>x.images.some(Boolean)),
    html:()=>`<div class="card"><h3>Photo pages</h3><div class="grid">${fld("r.photoTitle","Heading on photo pages")}</div>
       <p class="hint" style="margin:8px 0 12px">Each row prints two photos side by side with one caption. Three rows fit on a page.</p>
-      <div class="items">${S.r.photoRows.map((x,i)=>`<div class="photo-row"><div class="hd">${control(`r.photoRows.${i}.caption`,{ph:"Caption, e.g. The Street View of the Property",label:"Caption for row "+(i+1)})}${rm("r.photoRows",i)}</div>
+      <div class="items">${S.r.photoRows.map((x,i)=>`<div class="photo-row"><div class="hd">${control(`r.photoRows.${i}.caption`,{ph:"Caption — tap to choose",label:"Caption for row "+(i+1),list:"capList"})}${rm("r.photoRows",i)}</div>
         <div class="drops">${drop(`r.photoRows.${i}.images.0`,"Left photo")}${drop(`r.photoRows.${i}.images.1`,"Right photo")}</div></div>`).join("")}</div>
+      <datalist id="capList">${CAPTIONS.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
       ${addBtn("r.photoRows","Add photo row")}</div>
     <div class="card"><h3>Satellite / Google Earth view</h3><div class="grid">${fld("r.satTitle","Heading")}${drop("r.satellite","Satellite screenshot",{wide:true,contain:true})}</div></div>
     <div class="card"><h3>Location plan</h3><div class="grid">${fld("r.planTitle","Heading")}${drop("r.locationPlan","Location plan sketch",{wide:true,contain:true})}</div></div>`},
-  {id:"firm",t:"Firm & letterhead",d:"Saved on this computer",done:()=>S.f.name&&S.f.signatory,
+  {id:"notes",t:"Standard wording",d:"Fixed paragraphs",done:r=>r.physicalText&&r.additionalText,
+   html:()=>`<p class="hint" style="margin-bottom:12px">These paragraphs are the same in every report. Change them only if needed.</p>
+    <div class="card"><h3>Physical inspection</h3>${control("r.physicalText",{type:"textarea",rows:5,label:"Physical inspection"})}</div>
+    <div class="card"><h3>Additional information</h3>${control("r.additionalText",{type:"textarea",rows:8,label:"Additional information"})}
+      <p class="hint">{REQUESTED_BY} is replaced with “Requested by”, or the branch name if that is empty.</p></div>`},
+  {id:"firm",t:"Firm & letterhead",d:"Saved on this device",done:()=>S.f.name&&S.f.signatory,
    html:()=>`<div class="card"><h3>Signature block</h3><div class="grid">
       ${fld("f.name","Firm name",{hint:"Printed as “For Firm Name” above the signatory."})}
       <div class="grid g2">${fld("f.signatory","Signatory")}${fld("f.designation","Designation")}</div>
@@ -647,8 +922,10 @@ const SECS=[
     <div class="card"><h3>Letterhead</h3><div class="grid">
       ${fld("f.topMargin","Blank space at top of each page",{type:"number",suffix:"mm",hint:"Keep this space empty when printing on pre-printed letterhead paper."})}
       ${drop("f.letterhead","Letterhead header image (optional)",{wide:true,contain:true})}</div></div>
-    <p class="hint">These details stay on this computer and are kept when you start a new report.</p>`},
+    <div class="card"><h3>Remembered lists</h3><p class="hint">Branches, names and dealers you used are remembered for quick picking: ${S.f.hist.branches.length} branches, ${S.f.hist.people.length} names, ${S.f.hist.dealers.length} dealers.</p>
+      <button type="button" class="btn sm" data-clearhist style="margin-top:10px">Clear remembered lists</button></div>`},
 ];
+
 const secIndex=()=>Math.max(0,SECS.findIndex(s=>s.id===UI.sec));
 
 /* ================== NAV / FORM ================== */
@@ -823,7 +1100,20 @@ function persist(){
   },400);
 }
 function setStatus(t,warn){ const s=$("#status"); s.textContent=t; s.classList.toggle("warn",!!warn); }
-function changed(){ updateLive(); updateNavDone(); renderPreview(); persist(); }
+function syncAuto(){
+  for(const path of Object.keys(AUTO)){ const el=document.getElementById(path); const v=String(getP(S,path)??"");
+    if(el&&el!==document.activeElement&&el.value!==v) el.value=v; }
+  for(const k of ["fard","map","site"]){ const el=document.querySelector(`[data-live="area-${k}"]`); if(el){ const a=S.r.area[k]; el.innerHTML=areaHas(a)?`<div class="areares">${esc(areaText(a,S.r.area.marlaSize))}</div>`:""; } }
+}
+function changed(){ applyAuto(S.r); syncAuto(); updateLive(); updateNavDone(); renderPreview(); persist(); }
+function rerender(){ applyAuto(S.r); renderSection(false); changed(); }
+function rememberHistory(){
+  const h=S.f.hist, r=S.r, uniq=(arr,x,key,max)=>{ const k=key(x); const out=[x,...arr.filter(y=>key(y)!==k)]; return out.slice(0,max); };
+  if(r.bank||r.branchAddr) h.branches=uniq(h.branches,{bank:r.bank,addr:r.branchAddr},x=>x.bank+"|"+x.addr,8);
+  [r.visitedBy,r.preparedBy].filter(Boolean).forEach(n=>h.people=uniq(h.people,n,x=>x,10));
+  r.dealers.filter(d=>d.name).forEach(d=>h.dealers=uniq(h.dealers,{name:d.name,phone:d.phone},x=>x.name.toLowerCase(),15));
+  lsSet(LS_F,S.f);
+}
 
 const form=$("#form");
 form.addEventListener("input",e=>{
@@ -831,6 +1121,7 @@ form.addEventListener("input",e=>{
   let v = el.type==="checkbox" ? el.checked : el.value;
   if(el.hasAttribute("data-num")) v = el.value==="" ? "" : parseFloat(el.value);
   setP(S,path,v);
+  if(AUTO[path]) S.r.manual[path]=true;
   const m=/^r\.docs\.(\d+)\.name$/.exec(path); if(m){ const c=form.querySelector(`[data-chipname="${m[1]}"]`); if(c) c.textContent=v; }
   changed();
 });
@@ -841,13 +1132,37 @@ async function takeImage(path,file){
   catch(e){ setStatus("Could not read that image",true); }
 }
 form.addEventListener("change",e=>{ const el=e.target; if(el.dataset.img&&el.files[0]) takeImage(el.dataset.img,el.files[0]); });
+form.addEventListener("change",e=>{ const el=e.target; if(el.dataset.bank==null) return;
+  if(el.value==="__other"){ UI.custom="r.bank"; S.r.bank=""; } else { UI.custom=null; S.r.bank=el.value; }
+  delete S.r.manual["r.branch"]; rerender(); if(UI.custom) { const b=document.getElementById("r.bank"); if(b) b.focus(); } });
+form.addEventListener("keydown",e=>{ const el=e.target; if(e.key!=="Enter") return;
+  if(el.dataset.addto!=null){ e.preventDefault(); form.querySelector(`[data-addbtn="${el.dataset.addto}"]`).click(); }
+  if(el.dataset.addroom!=null){ e.preventDefault(); form.querySelector(`[data-addroombtn="${el.dataset.addroom}"]`).click(); } });
 form.addEventListener("click",e=>{
+  const c=e.target.closest("[data-pick],[data-pickcustom],[data-toggle],[data-addbtn],[data-step],[data-flag],[data-unmanual],[data-recentbranch],[data-recentperson],[data-recentdealer],[data-addfloor],[data-addroombtn],[data-addfactor],[data-go],[data-clearhist]");
+  if(c){ const d=c.dataset; e.preventDefault();
+    if(d.pick!=null){ const old=getP(S,d.pick); setP(S,d.pick,typeof old==="number"?Number(d.val):d.val); UI.custom=null; }
+    else if(d.pickcustom!=null){ UI.custom=d.pickcustom; rerender(); const el=document.getElementById(d.pickcustom); if(el){ el.focus(); el.select&&el.select(); } return; }
+    else if(d.toggle!=null){ const a=getP(S,d.toggle); const i=a.indexOf(d.val); i>=0?a.splice(i,1):a.push(d.val); }
+    else if(d.addbtn!=null){ const inp=form.querySelector(`[data-addto="${d.addbtn}"]`); const v=inp&&inp.value.trim(); if(!v) return; const a=getP(S,d.addbtn); if(!a.includes(v)) a.push(v); }
+    else if(d.step!=null){ const n=Math.max(0,num(getP(S,d.step))+(+d.d)); const ks=d.step.split("."); const last=ks.pop(); const t=ks.reduce((o,k)=>o[k]??(o[k]={}),S); t[last]=n; }
+    else if(d.flag!=null){ setP(S,d.flag,!getP(S,d.flag)); }
+    else if(d.unmanual!=null){ delete S.r.manual[d.unmanual]; }
+    else if(d.recentbranch!=null){ const x=S.f.hist.branches[+d.recentbranch]; S.r.bank=x.bank; S.r.branchAddr=x.addr; delete S.r.manual["r.branch"]; }
+    else if(d.recentperson!=null){ const n=S.f.hist.people[+d.recentperson]; if(!S.r.visitedBy) S.r.visitedBy=n; else S.r.preparedBy=n; }
+    else if(d.recentdealer!=null){ const x=S.f.hist.dealers[+d.recentdealer]; const slot=S.r.dealers.find(z=>!z.name&&!z.phone); if(slot) Object.assign(slot,x); else S.r.dealers.push({...x}); }
+    else if(d.addfloor!=null){ const used=S.r.floors.map(f=>f.name); S.r.floors.push(blankFloor(FLOOR_NAMES.find(n=>n!=="Basement"&&!used.includes(n))||"")); }
+    else if(d.addroombtn!=null){ const inp=form.querySelector(`[data-addroom="${d.addroombtn}"]`); const v=inp&&inp.value.trim().replace(/\./g,""); if(!v) return; S.r.floors[+d.addroombtn].rooms[v]=1; }
+    else if(d.addfactor!=null){ S.r.fsv.push({label:d.addfactor,value:""}); }
+    else if(d.go!=null){ go(d.go); return; }
+    else if(d.clearhist!=null){ S.f.hist={branches:[],people:[],dealers:[]}; lsSet(LS_F,S.f); }
+    rerender(); return; }
   const t=e.target.closest("[data-add],[data-rm],[data-clearimg]"); if(!t) return;
-  if(t.dataset.clearimg){ e.preventDefault(); setP(S,t.dataset.clearimg,""); renderSection(false); changed(); return; }
+  if(t.dataset.clearimg){ e.preventDefault(); setP(S,t.dataset.clearimg,""); rerender(); return; }
   if(t.dataset.add){ getP(S,t.dataset.add).push(BLANK[t.dataset.add]()); renderSection(false); changed();
     const btn=form.querySelector(`[data-add="${t.dataset.add}"]`); const list=btn&&btn.previousElementSibling; const last=list&&list.lastElementChild;
     if(last){ last.scrollIntoView({block:"nearest"}); const f=last.querySelector("input,textarea"); if(f) f.focus(); } }
-  else if(t.dataset.rm){ getP(S,t.dataset.rm).splice(+t.dataset.i,1); renderSection(false); changed(); }
+  else if(t.dataset.rm){ getP(S,t.dataset.rm).splice(+t.dataset.i,1); rerender(); }
 });
 form.addEventListener("dragover",e=>{ const d=e.target.closest("[data-drop]"); if(!d) return; e.preventDefault(); d.classList.add("over"); });
 form.addEventListener("dragleave",e=>{ const d=e.target.closest("[data-drop]"); if(d) d.classList.remove("over"); });
@@ -874,13 +1189,13 @@ function loadImage(file,keepPng){
 
 function fileName(){ return "Valuation_Report_"+(S.r.onAccount||"Untitled").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_"); }
 
-$("#bNew").onclick=async()=>{ if(!await ask("Start a new report?","The current report's data will be cleared. Your firm details are kept.","Start new")) return; S.r=blankReport(); go("cover"); changed(); };
+$("#bNew").onclick=async()=>{ if(!await ask("Start a new report?","The current report's data will be cleared. Your firm details are kept.","Start new")) return; S.r=blankReport(); applyAuto(S.r); go("cover"); changed(); };
 $("#bSample").onclick=async()=>{ if(!await ask("Load the sample report?","The current data will be replaced with sample data you can check the calculations against.","Load sample")) return; S.r=sampleReport(); renderNav(); renderSection(); changed(); };
-$("#bSave").onclick=()=>saveFile(fileName()+".json", new Blob([JSON.stringify({app:"valuation-report",version:1,report:S.r,firm:S.f})],{type:"application/json"}));
+$("#bSave").onclick=()=>{ rememberHistory(); return saveFile(fileName()+".json", new Blob([JSON.stringify({app:"valuation-report",version:1,report:S.r,firm:S.f})],{type:"application/json"})); };
 $("#bOpen").onclick=()=>$("#openFile").click();
 $("#openFile").onchange=async e=>{
   const file=e.target.files[0]; if(!file) return;
-  try{ const d=JSON.parse(await file.text()); S.r=Object.assign(blankReport(),d.report||d); if(d.firm) S.f=Object.assign(blankFirm(),d.firm); renderNav(); renderSection(); changed(); setStatus("Opened "+file.name); }
+  try{ const d=JSON.parse(await file.text()); S.r=loadReport(d.report||d); if(d.firm) S.f=deepMerge(blankFirm(),d.firm); renderNav(); renderSection(); changed(); setStatus("Opened "+file.name); }
   catch(err){ setStatus("That file is not a saved project",true); }
   e.target.value="";
 };
@@ -898,6 +1213,7 @@ $("#bPdf").onclick=async()=>{
   const btns=[$("#bPdf"),$("#bPdf2")], lbls=btns.map(b=>b.querySelector(".pdfLbl")), old=lbls[0].textContent;
   const say=t=>lbls.forEach(l=>l.textContent=t); btns.forEach(b=>b.disabled=true); say("Preparing…"); const lbl={set textContent(t){say(t);}};
   try{
+    rememberHistory();
     await LIBS;
     if(!window.jspdf||!window.html2canvas){ setStatus("PDF tools did not load. Check the internet connection and reload",true); return; }
     const st=await buildStage(); const {jsPDF}=window.jspdf;
@@ -942,6 +1258,9 @@ if(CAP){
   });
 }
 if(!document.body.classList.contains("show-form")&&!document.body.classList.contains("show-preview")) document.body.classList.add("show-form");
+if(!S.r) S.r=sampleReport();
+if(!SECS.some(x=>x.id===UI.sec)) UI.sec="cover";
+applyAuto(S.r);
 syncTabs(); renderNav(); renderSection(); renderPreview();
 </script>
 </body>
