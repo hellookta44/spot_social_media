@@ -13,7 +13,7 @@ The desktop app works fully offline.
 ## Using it
 Most fields are choices you tap (property type, construction quality, utilities, rooms per floor, boundaries, forced-sale factors). Each choice list has a **Custom** option. The app writes the report sentences from your choices, and you can still edit any of them; **Use the automatic text again** switches back. Land area can be entered as Marla + Sft or as feet-and-inches dimensions, and it is converted to Marla automatically.
 
-1. Work through the 12 steps in the left sidebar. The A4 preview on the right updates as you type, and the totals stay visible at the bottom of the sidebar.
+1. Work through the 14 steps in the left sidebar. The A4 preview on the right updates as you type, and the totals stay visible at the bottom of the sidebar.
 2. Click **Download PDF**.
 3. **Save** writes a project file (`.json`) that includes the photos. **Open** loads it back. Your work is also saved automatically on your computer.
 4. Firm name, signatory, signature or stamp, and letterhead space are set under **Firm & letterhead**. They are kept when you start a **New** report.
