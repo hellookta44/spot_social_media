@@ -235,6 +235,21 @@ details.more .grid{margin-top:10px}
 .dims{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dims .dl{font-size:12px;font-weight:550;color:var(--ink-2);display:block;margin-bottom:5px}
 .fi{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.searchbar{display:flex;gap:8px}
+.searchbar input{flex:1;min-width:0;width:auto;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:9px 12px}
+.searchbar input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.results{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.result{display:flex;gap:8px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 10px;font-size:13px;color:var(--ink)}
+.result:hover{border-color:var(--accent);background:var(--accent-soft)}
+.result svg.i{color:var(--danger);margin-top:2px}
+.pickmap{height:340px;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0 8px;background:var(--surface-2);position:relative;z-index:0}
+.maploading{height:100%;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.mpin span{display:block;width:30px;height:30px;background:#e02424;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.mpin span::after{content:"";position:absolute;width:9px;height:9px;background:#fff;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.mpin span{position:relative}
+.btn.wide{width:100%;justify-content:center;height:42px}
+.coordres .ok{display:inline-flex;gap:6px;align-items:center;color:var(--accent);font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums}
+.coordres .bad{color:var(--danger);font-size:12.5px}
 .areares{font-weight:600;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
 .factor{padding:12px 0;border-top:1px solid var(--line)}
 .factor:first-of-type{border-top:0;padding-top:0}
@@ -296,6 +311,7 @@ details.more .grid{margin-top:10px}
 .page .map-h{text-align:center;font-weight:700;font-style:italic;margin:4px 0 6px}
 .page .map-img{width:100%;height:100mm;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
 .page .map-img img{max-width:100%;max-height:100%;object-fit:contain}
+.page .coords{text-align:center;font-size:9.5pt;margin:-8px 0 12px}
 .page .overflow-warn{position:absolute;bottom:2mm;right:4mm;color:#c00;font:8pt system-ui}
 
 /* ---------- Responsive ---------- */
@@ -567,6 +583,7 @@ function blankReport(){
     ],
     satellite:"", locationPlan:"",
     satTitle:"Satellite Image/Google Earth View the Site", planTitle:"Location Plan",
+    coords:"", mapZoom:18, showCoords:true, mapLabels:true,
     manual:{},
   };
 }
@@ -607,6 +624,66 @@ function sampleReport(){
   r.fsv.forEach((f,i)=>f.value=v[i]);
   applyAuto(r);
   return r;
+}
+
+/* ================== SATELLITE IMAGE FROM COORDINATES ================== */
+/* Accepts 31°27'57.5"N 74°12'38.8"E, 31.46597, 74.21078, or a Google Maps link. */
+function parseCoords(str){
+  const s=String(str||"").trim(); if(!s) return null;
+  const ok=(a,b)=>isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0)?{lat:a,lng:b}:null;
+  let m=s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|query|ll|center|destination)=(-?\d+\.?\d*)(?:,|%2C)\s*(-?\d+\.?\d*)/i)||s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if(m) return ok(+m[1],+m[2]);
+  const dms=[...s.matchAll(/(\d+(?:\.\d+)?)\s*[°º˚]\s*(?:(\d+(?:\.\d+)?)\s*['’′]\s*)?(?:(\d+(?:\.\d+)?)\s*(?:"|”|″|''|’’)\s*)?([NSEW])/gi)];
+  if(dms.length>=2){
+    const v=dms.map(d=>{ let x=+d[1]+(+(d[2]||0))/60+(+(d[3]||0))/3600; const h=d[4].toUpperCase(); if(h==="S"||h==="W") x=-x; return {x,h}; });
+    const la=v.find(z=>z.h==="N"||z.h==="S"), lo=v.find(z=>z.h==="E"||z.h==="W");
+    if(la&&lo) return ok(la.x,lo.x);
+  }
+  m=s.match(/(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/); if(m) return ok(+m[1],+m[2]);
+  return null;
+}
+function toDMS(lat,lng){
+  const f=(v,p,n)=>{ const a=Math.abs(v), d=Math.floor(a), mf=(a-d)*60, m=Math.floor(mf), sec=((mf-m)*60).toFixed(1); return `${d}°${String(m).padStart(2,"0")}'${String(sec).padStart(4,"0")}"${v<0?n:p}`; };
+  return `${f(lat,"N","S")} ${f(lng,"E","W")}`;
+}
+const MAP_ZOOMS=[["Wide area",16],["Neighbourhood",17],["Street",18],["Close-up",19]];
+const ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/";
+const LAYER_IMG="World_Imagery", LAYER_ROADS="Reference/World_Transportation", LAYER_PLACES="Reference/World_Boundaries_and_Places";
+async function makeSatellite(lat,lng,z,labels){
+  const W=1280,H=760,T=256,n=2**z;
+  const cx=(lng+180)/360*n*T, rad=lat*Math.PI/180, cy=(1-Math.log(Math.tan(rad)+1/Math.cos(rad))/Math.PI)/2*n*T;
+  const x0=cx-W/2, y0=cy-H/2, cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const g=cv.getContext("2d"); g.fillStyle="#d9dde1"; g.fillRect(0,0,W,H);
+  const layer=async name=>{ const jobs=[];
+    for(let tx=Math.floor(x0/T);tx<=Math.floor((x0+W)/T);tx++) for(let ty=Math.floor(y0/T);ty<=Math.floor((y0+H)/T);ty++){
+      if(ty<0||ty>=n) continue; const wx=((tx%n)+n)%n;
+      jobs.push(new Promise((res,rej)=>{ const im=new Image(); im.crossOrigin="anonymous";
+        im.onload=()=>res({im,x:tx*T-x0,y:ty*T-y0}); im.onerror=()=>rej(new Error("tile"));
+        im.src=`${ESRI}${name}/MapServer/tile/${z}/${ty}/${wx}`; }));
+    }
+    const out=await Promise.allSettled(jobs); out.forEach(o=>{ if(o.status==="fulfilled") g.drawImage(o.value.im,o.value.x,o.value.y); }); return out; };
+  const results=await layer(LAYER_IMG);
+  if(results.every(r=>r.status==="rejected")) throw new Error("offline");
+  if(labels){ await layer(LAYER_ROADS); await layer(LAYER_PLACES); }
+  // marker: red pin with white outline, pointing at the exact spot
+  const px=W/2, py=H/2;
+  g.save(); g.shadowColor="rgba(0,0,0,.45)"; g.shadowBlur=8; g.shadowOffsetY=2;
+  g.beginPath(); g.moveTo(px,py); g.bezierCurveTo(px-6,py-14,px-22,py-26,px-22,py-42); g.arc(px,py-42,22,Math.PI,0); g.bezierCurveTo(px+22,py-26,px+6,py-14,px,py); g.closePath();
+  g.fillStyle="#e02424"; g.fill(); g.restore();
+  g.lineWidth=3; g.strokeStyle="#fff"; g.stroke();
+  g.beginPath(); g.arc(px,py-42,8,0,Math.PI*2); g.fillStyle="#fff"; g.fill();
+  // SITE label
+  g.font="bold 26px Arial, sans-serif"; const lw=g.measureText("SITE").width+20;
+  g.fillStyle="#ffe14d"; g.strokeStyle="#000"; g.lineWidth=2; g.fillRect(px+28,py-64,lw,36); g.strokeRect(px+28,py-64,lw,36);
+  g.fillStyle="#000"; g.fillText("SITE",px+38,py-37);
+  // north arrow
+  g.save(); g.translate(W-48,52); g.fillStyle="rgba(255,255,255,.9)"; g.beginPath(); g.arc(0,0,30,0,Math.PI*2); g.fill();
+  g.fillStyle="#111"; g.beginPath(); g.moveTo(0,-22); g.lineTo(10,8); g.lineTo(0,2); g.lineTo(-10,8); g.closePath(); g.fill();
+  g.font="bold 15px Arial"; g.textAlign="center"; g.fillText("N",0,24); g.restore();
+  // attribution
+  const att="Imagery © Esri, Maxar, Earthstar Geographics"; g.font="14px Arial"; const aw=g.measureText(att).width+14;
+  g.fillStyle="rgba(255,255,255,.8)"; g.fillRect(W-aw,H-22,aw,22); g.fillStyle="#222"; g.fillText(att,W-aw+7,H-6);
+  return {url:cv.toDataURL("image/jpeg",0.88), partial:results.some(r=>r.status==="rejected")};
 }
 
 /* ================== AUTO-WRITTEN TEXT ================== */
@@ -701,7 +778,7 @@ function fmtDate(v){ if(!v) return ""; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(
 const IC={
   plus:'<path d="M12 5v14M5 12h14"/>', trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
   check:'<path d="m5 12 5 5 9-10"/>', image:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9.5" r="1.5"/>',
-  next:'<path d="m9 6 6 6-6 6"/>', edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  next:'<path d="m9 6 6 6-6 6"/>', search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 
@@ -773,6 +850,11 @@ function autoText(path,label,o={}){
   return `<label class="f auto" for="${path}"><span>${label} <i class="tag${man?" man":""}">${man?"Edited by you":"Written automatically"}</i></span>${control(path,{type:"textarea",rows:o.rows||2})}
     ${man?`<button type="button" class="linkbtn" data-unmanual="${path}">Use the automatic text again</button>`:`<em>Change the choices above, or type here to write it yourself.</em>`}</label>`;
 }
+function coordsLine(){
+  if(!S.r.coords) return "";
+  const c=parseCoords(S.r.coords);
+  return c?`<span class="ok">${ic("check")}${esc(toDMS(c.lat,c.lng))} · ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}</span>`:`<span class="bad">Can't read these coordinates. Try 31.46597, 74.21078.</span>`;
+}
 function recent(list,attr,labelFn){
   if(!list||!list.length) return "";
   return `<div class="recent"><span>Recent:</span>${list.map((x,i)=>`<button type="button" class="opt sm" ${attr}="${i}">${esc(labelFn(x))}</button>`).join("")}</div>`;
@@ -810,6 +892,20 @@ const SECS=[
     <div class="card"><h3>Front photo <small>Shown large on the cover</small></h3>
       ${drop("r.frontPhoto","Front view of the property",{wide:true})}
       <div class="grid" style="margin-top:12px">${fld("r.frontCaption","Caption")}</div></div>`},
+  {id:"map",t:"Location map",d:"Search, pin, satellite image",done:r=>!!r.satellite,
+   html:()=>`<div class="card"><h3>Find the site</h3>
+      ${FRAMED?`<p class="hint">The live map works in the installed apps. Here you can upload a screenshot below.</p>`:`
+      <form class="searchbar" data-mapsearch role="search"><input type="search" id="mapq" placeholder="Search a place, or paste coordinates" value="${esc(UI.mapq||"")}" enterkeyhint="search" aria-label="Search a place or paste coordinates" autocomplete="off"><button class="btn primary" type="submit">${ic("search")}<span>Search</span></button></form>
+      <div class="opts" style="margin-top:8px"><button type="button" class="btn sm" data-myloc>${ic("pin")}Use my location</button><span class="hint" style="margin:0">or paste: 31°27'57.5"N 74°12'38.8"E · 31.46597, 74.21078 · a Google Maps link</span></div>
+      <div id="mapResults" class="results"></div>
+      <div id="pickmap" class="pickmap"><div class="maploading">Loading map…</div></div>
+      <p class="hint">Tap the map or drag the red pin onto the exact plot. Zoom until the view shows what you want in the report.</p>
+      <div data-live="coords" class="coordres">${coordsLine()}</div>
+      <div class="opts" style="margin-top:10px"><button type="button" class="opt${S.r.mapLabels?" on":""}" data-flag="r.mapLabels">${S.r.mapLabels?ic("check"):""}Show road &amp; place names</button>
+        <button type="button" class="opt${S.r.showCoords?" on":""}" data-flag="r.showCoords">${S.r.showCoords?ic("check"):""}Print coordinates under the image</button></div>
+      <button type="button" class="btn primary wide" data-getsat style="margin-top:12px">${ic("globe")}Add this view to the report</button>`}</div>
+    <div class="card"><h3>Satellite image in the report</h3><div class="grid">${fld("r.satTitle","Heading")}${drop("r.satellite","Satellite image (or upload a screenshot)",{wide:true,contain:true})}</div></div>
+    <div class="card"><h3>Location plan</h3><div class="grid">${fld("r.planTitle","Heading")}${drop("r.locationPlan","Location plan sketch",{wide:true,contain:true})}</div></div>`},
   {id:"general",t:"Property & visit",d:"Type, owner, occupancy, visit",done:r=>r.owners&&r.dateOfVisit&&r.occupied,
    html:()=>`<div class="card"><h3>Type of property</h3>${pick("r.typeProperty",PTYPES)}
       <h3 class="sub">Type of title</h3>${pick("r.typeTitle",TTYPES)}
@@ -900,15 +996,13 @@ const SECS=[
       <div class="row"><span>Forced sale value of building</span><span data-live="bldgF"></span></div>
       <div class="big"><div><span>Total market value</span><strong data-live="total"></strong></div><div><span>Forced sale value</span><strong data-live="totalF"></strong></div></div>
     </div>`},
-  {id:"photos",t:"Photos & maps",d:"Site photos, satellite, plan",done:r=>r.frontPhoto&&r.photoRows.some(x=>x.images.some(Boolean)),
+  {id:"photos",t:"Site photos",d:"Photos with captions",done:r=>r.frontPhoto&&r.photoRows.some(x=>x.images.some(Boolean)),
    html:()=>`<div class="card"><h3>Photo pages</h3><div class="grid">${fld("r.photoTitle","Heading on photo pages")}</div>
       <p class="hint" style="margin:8px 0 12px">Each row prints two photos side by side with one caption. Three rows fit on a page.</p>
       <div class="items">${S.r.photoRows.map((x,i)=>`<div class="photo-row"><div class="hd">${control(`r.photoRows.${i}.caption`,{ph:"Caption — tap to choose",label:"Caption for row "+(i+1),list:"capList"})}${rm("r.photoRows",i)}</div>
         <div class="drops">${drop(`r.photoRows.${i}.images.0`,"Left photo")}${drop(`r.photoRows.${i}.images.1`,"Right photo")}</div></div>`).join("")}</div>
       <datalist id="capList">${CAPTIONS.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
-      ${addBtn("r.photoRows","Add photo row")}</div>
-    <div class="card"><h3>Satellite / Google Earth view</h3><div class="grid">${fld("r.satTitle","Heading")}${drop("r.satellite","Satellite screenshot",{wide:true,contain:true})}</div></div>
-    <div class="card"><h3>Location plan</h3><div class="grid">${fld("r.planTitle","Heading")}${drop("r.locationPlan","Location plan sketch",{wide:true,contain:true})}</div></div>`},
+      ${addBtn("r.photoRows","Add photo row")}</div>`},
   {id:"notes",t:"Standard wording",d:"Fixed paragraphs",done:r=>r.physicalText&&r.additionalText,
    html:()=>`<p class="hint" style="margin-bottom:12px">These paragraphs are the same in every report. Change them only if needed.</p>
     <div class="card"><h3>Physical inspection</h3>${control("r.physicalText",{type:"textarea",rows:5,label:"Physical inspection"})}</div>
@@ -947,6 +1041,7 @@ function renderSection(scrollTop=true){
   $("#pos").textContent=`${i+1} / ${SECS.length}`;
   $("#bBack").disabled=i===0;
   $("#bNext").innerHTML=i===SECS.length-1?`${ic("check")}Done`:`Next${ic("next")}`;
+  if(SECS[i].id==="map"&&!FRAMED) initMap(); else if(MAP.map){ MAP.map.remove(); MAP.map=null; MAP.el=null; MAP.marker=null; }
   if(scrollTop){ $("#formscroll").scrollTop=0; if(window.innerWidth<=900) window.scrollTo({top:0}); } else $("#formscroll").scrollTop=y;
   updateLive();
 }
@@ -1061,7 +1156,7 @@ function renderPages(){
   }
   if(r.satellite||r.locationPlan){
     pages.push(page(
-      (r.satellite?`<div class="map-h"><span class="ul">${esc(r.satTitle)}</span></div><div class="map-img"><img src="${r.satellite}" alt=""></div>`:"")+
+      (r.satellite?`<div class="map-h"><span class="ul">${esc(r.satTitle)}</span></div><div class="map-img"><img src="${r.satellite}" alt=""></div>${(()=>{ const c=r.showCoords&&parseCoords(r.coords); return c?`<div class="coords">Coordinates: ${esc(toDMS(c.lat,c.lng))} &nbsp;(${c.lat.toFixed(6)}, ${c.lng.toFixed(6)})</div>`:""; })()}`:"")+
       (r.locationPlan?`<div class="map-h"><span class="ul">${esc(r.planTitle)}</span></div><div class="map-img"><img src="${r.locationPlan}" alt=""></div>`:"")));
   }
   return pages.join("");
@@ -1105,7 +1200,7 @@ function syncAuto(){
     if(el&&el!==document.activeElement&&el.value!==v) el.value=v; }
   for(const k of ["fard","map","site"]){ const el=document.querySelector(`[data-live="area-${k}"]`); if(el){ const a=S.r.area[k]; el.innerHTML=areaHas(a)?`<div class="areares">${esc(areaText(a,S.r.area.marlaSize))}</div>`:""; } }
 }
-function changed(){ applyAuto(S.r); syncAuto(); updateLive(); updateNavDone(); renderPreview(); persist(); }
+function changed(){ applyAuto(S.r); syncAuto(); { const el=document.querySelector('[data-live="coords"]'); if(el) el.innerHTML=coordsLine(); } updateLive(); updateNavDone(); renderPreview(); persist(); }
 function rerender(){ applyAuto(S.r); renderSection(false); changed(); }
 function rememberHistory(){
   const h=S.f.hist, r=S.r, uniq=(arr,x,key,max)=>{ const k=key(x); const out=[x,...arr.filter(y=>key(y)!==k)]; return out.slice(0,max); };
@@ -1135,10 +1230,15 @@ form.addEventListener("change",e=>{ const el=e.target; if(el.dataset.img&&el.fil
 form.addEventListener("change",e=>{ const el=e.target; if(el.dataset.bank==null) return;
   if(el.value==="__other"){ UI.custom="r.bank"; S.r.bank=""; } else { UI.custom=null; S.r.bank=el.value; }
   delete S.r.manual["r.branch"]; rerender(); if(UI.custom) { const b=document.getElementById("r.bank"); if(b) b.focus(); } });
+form.addEventListener("submit",e=>{ if(e.target.dataset.mapsearch==null) return; e.preventDefault(); const q=document.getElementById("mapq"); if(q){ q.blur(); mapSearch(q.value); } });
 form.addEventListener("keydown",e=>{ const el=e.target; if(e.key!=="Enter") return;
   if(el.dataset.addto!=null){ e.preventDefault(); form.querySelector(`[data-addbtn="${el.dataset.addto}"]`).click(); }
   if(el.dataset.addroom!=null){ e.preventDefault(); form.querySelector(`[data-addroombtn="${el.dataset.addroom}"]`).click(); } });
 form.addEventListener("click",e=>{
+  const gr=e.target.closest("[data-geo]");
+  if(gr){ const g=GEO[+gr.dataset.geo]; document.getElementById("mapResults").innerHTML=""; setPin(g.lat,g.lng,17); return; }
+  const sat=e.target.closest("[data-getsat],[data-myloc]");
+  if(sat){ e.preventDefault(); if(sat.dataset.getsat!=null) getSatellite(sat); else useMyLocation(sat); return; }
   const c=e.target.closest("[data-pick],[data-pickcustom],[data-toggle],[data-addbtn],[data-step],[data-flag],[data-unmanual],[data-recentbranch],[data-recentperson],[data-recentdealer],[data-addfloor],[data-addroombtn],[data-addfactor],[data-go],[data-clearhist]");
   if(c){ const d=c.dataset; e.preventDefault();
     if(d.pick!=null){ const old=getP(S,d.pick); setP(S,d.pick,typeof old==="number"?Number(d.val):d.val); UI.custom=null; }
@@ -1173,6 +1273,88 @@ $("#steps").addEventListener("click",e=>{ const b=e.target.closest("[data-sec]")
 $("#bBack").onclick=()=>{ const i=secIndex(); if(i>0) go(SECS[i-1].id); };
 $("#bNext").onclick=()=>{ const i=secIndex(); if(i<SECS.length-1) go(SECS[i+1].id); else if(window.innerWidth<=900) showTab("preview"); else setStatus("Report ready — click Download PDF"); };
 
+async function getSatellite(btn){
+  if(MAP.map){ S.r.mapZoom=Math.max(14,Math.min(19,Math.round(MAP.map.getZoom()))); }
+  const c=parseCoords(S.r.coords);
+  if(!c){ setStatus("Enter the site coordinates first",true); const el=document.getElementById("r.coords"); if(el) el.focus(); return; }
+  const old=btn.innerHTML; btn.disabled=true; btn.textContent="Loading satellite image…";
+  try{
+    const res=await makeSatellite(c.lat,c.lng,num(S.r.mapZoom)||18,S.r.mapLabels);
+    S.r.satellite=res.url; rerender();
+    setStatus(res.partial?"Satellite image added (some tiles were missing)":"Satellite image added",res.partial);
+  }catch(err){ setStatus("Could not load the satellite image. Check the internet connection",true); btn.disabled=false; btn.innerHTML=old; }
+}
+/* ---------- live map (Leaflet) ---------- */
+const MAP={map:null,marker:null,el:null};
+let LEAF=null;
+function loadLeaflet(){
+  if(LEAF) return LEAF;
+  const css=document.createElement("link"); css.rel="stylesheet"; css.href="lib/leaflet.css";
+  css.onerror=()=>{ css.onerror=null; css.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; };
+  document.head.appendChild(css);
+  LEAF=loadScript(["lib/leaflet.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"]);
+  return LEAF;
+}
+async function initMap(){
+  const el=document.getElementById("pickmap"); if(!el||el===MAP.el) return;
+  if(MAP.map){ MAP.map.remove(); MAP.map=null; }
+  MAP.el=el;
+  if(!(await loadLeaflet())||!window.L){ el.innerHTML='<div class="maploading">The map could not load. Check the internet connection.</div>'; return; }
+  if(document.getElementById("pickmap")!==el) return;
+  el.innerHTML="";
+  const c=parseCoords(S.r.coords), start=c?[c.lat,c.lng]:[31.5204,74.3587];
+  const m=L.map(el,{zoomControl:true,attributionControl:true,maxZoom:20}).setView(start,c?(num(S.r.mapZoom)||18):11);
+  L.tileLayer(ESRI+LAYER_IMG+"/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:20,attribution:"Imagery © Esri, Maxar"}).addTo(m);
+  L.tileLayer(ESRI+LAYER_ROADS+"/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:20}).addTo(m);
+  L.tileLayer(ESRI+LAYER_PLACES+"/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:20}).addTo(m);
+  const icon=L.divIcon({className:"mpin",html:'<span></span>',iconSize:[30,42],iconAnchor:[15,42]});
+  MAP.marker=c?L.marker(start,{icon,draggable:true}).addTo(m):null;
+  if(MAP.marker) MAP.marker.on("dragend",()=>{ const p=MAP.marker.getLatLng(); savePin(p.lat,p.lng); });
+  m.on("click",e=>setPin(e.latlng.lat,e.latlng.lng));
+  m.on("zoomend",()=>{ S.r.mapZoom=Math.max(14,Math.min(19,Math.round(m.getZoom()))); persist(); });
+  MAP.map=m; MAP.icon=icon;
+  setTimeout(()=>m.invalidateSize(),50);
+}
+function savePin(lat,lng){ S.r.coords=`${lat.toFixed(6)}, ${lng.toFixed(6)}`; const i=document.getElementById("r.coords"); if(i) i.value=S.r.coords; changed(); }
+function setPin(lat,lng,zoom){
+  savePin(lat,lng);
+  if(!MAP.map) return;
+  if(!MAP.marker){ MAP.marker=L.marker([lat,lng],{icon:MAP.icon,draggable:true}).addTo(MAP.map); MAP.marker.on("dragend",()=>{ const p=MAP.marker.getLatLng(); savePin(p.lat,p.lng); }); }
+  else MAP.marker.setLatLng([lat,lng]);
+  if(zoom) MAP.map.setView([lat,lng],zoom); else MAP.map.panTo([lat,lng]);
+}
+let GEO=[];
+async function geocode(q){
+  const tries=[
+    async()=>{ const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=pk&accept-language=en&q="+encodeURIComponent(q)); const j=await r.json(); return j.map(x=>({name:x.display_name,lat:+x.lat,lng:+x.lon})); },
+    async()=>{ const r=await fetch("https://photon.komoot.io/api/?limit=6&lang=en&lat=31.52&lon=74.36&q="+encodeURIComponent(q)); const j=await r.json();
+      return j.features.map(f=>{ const p=f.properties; return {name:[p.name,p.street,p.district,p.city,p.state,p.country].filter(Boolean).join(", "),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}; }); },
+  ];
+  if(location.protocol==="file:") tries.reverse(); // Nominatim refuses requests from local files; Photon does not
+  for(const t of tries){ try{ const out=await t(); if(out.length) return out; }catch(e){} }
+  return [];
+}
+async function mapSearch(q){
+  q=q.trim(); UI.mapq=q; if(!q) return;
+  const box=document.getElementById("mapResults");
+  const c=parseCoords(q);
+  if(c){ box.innerHTML=""; setPin(c.lat,c.lng,18); return; }
+  box.innerHTML='<div class="hint">Searching…</div>';
+  GEO=await geocode(q);
+  box.innerHTML=GEO.length?GEO.map((g,i)=>`<button type="button" class="result" data-geo="${i}">${ic("pin")}<span>${esc(g.name)}</span></button>`).join("")
+    :'<div class="hint">No places found. Try a nearby road, area or town name, or paste the coordinates.</div>';
+}
+function useMyLocation(btn){
+  if(!navigator.geolocation){ setStatus("Location is not available on this device. Type the coordinates",true); return; }
+  const old=btn.innerHTML; btn.disabled=true; btn.textContent="Finding your location…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    btn.disabled=false; btn.innerHTML=old;
+    setPin(p.coords.latitude,p.coords.longitude,18);
+    setStatus(`Location found (accurate to about ${Math.round(p.coords.accuracy)} m)`);
+  },err=>{ btn.disabled=false; btn.innerHTML=old;
+    setStatus(err.code===1?"Location permission was refused. Type the coordinates instead":"Could not get your location. Type the coordinates instead",true);
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
 function loadImage(file,keepPng){
   return new Promise((res,rej)=>{
     const fr=new FileReader();
