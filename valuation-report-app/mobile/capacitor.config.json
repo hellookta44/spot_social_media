@@ -1,9 +1,0 @@
-{
-  "appId": "com.ranausama.valuationreport",
-  "appName": "Valuation Report generator by rana usama developer",
-  "webDir": "www",
-  "android": {
-    "adjustMarginsForEdgeToEdge": "force",
-    "backgroundColor": "#0d7a64"
-  }
-}
